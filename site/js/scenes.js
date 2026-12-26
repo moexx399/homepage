@@ -183,15 +183,23 @@ const SCENES = (() => {
   HOLD[0] = .5;
   HOLD[footage.frames - 1] = .9;
   const SWING = HOLD.reduce((a, b) => a + b);
+  // With reduced motion main.js shows only t = 1001.2: make that the strike.
+  const STRIKE = HOLD.slice(0, 12).reduce((a, b) => a + b) + .1 - 1001.2;
 
   function impact(o, t, { W, H, cw, ch }) {
     if (footage.state !== 'ready') return;
     const { image, frames } = footage, width = image.naturalWidth, height = image.naturalHeight / frames;
-    let left = (t % SWING + SWING) % SWING, now = 0;
+    let left = ((t + STRIKE) % SWING + SWING) % SWING, now = 0;
     while (now < frames - 1 && left >= HOLD[now]) left -= HOLD[now++];
-    const scale = Math.max(W / width, H / height);
+    // Fill the stage, but on a very wide one keep the ball and club in view.
+    const scale = Math.min(Math.max(W / width, H / height), 1.5 * H / height);
     o.setTransform(scale / cw, 0, 0, scale / ch, (W - width * scale) / 2 / cw, (H - height * scale) / ch);
     o.globalCompositeOperation = 'lighten';
+    if (width * scale < W) { // carry the turf on to both sides
+      const turf = 104, side = (W / scale - width) / 2;
+      o.drawImage(image, 0, turf, 40, height - turf, -side, turf, side, height - turf);
+      o.drawImage(image, 0, turf, 40, height - turf, width, turf, side, height - turf);
+    }
     for (let i = Math.max(0, now - 7); i <= now; i++) { // earlier frames fade into a trail
       o.globalAlpha = i === now ? 1 : .55 * .78 ** (now - i);
       o.drawImage(image, 0, i * height, width, height, 0, 0, width, height);
