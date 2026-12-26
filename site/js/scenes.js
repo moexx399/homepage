@@ -161,10 +161,11 @@ const SCENES = (() => {
     }
   }
 
-  // Real frames from square_impact, stacked in one tall image.
+  // A real swing filmed by square_impact, stacked in one tall image. The still
+  // background is removed and the camera's 4x horizontal stretch is undone.
   const footage = {
-    src: '/images/square-impact-frames.webp',
-    frames: 37,
+    src: '/images/square-impact-swing.webp',
+    frames: 24,
     image: null,
     state: 'idle', // idle, loading, ready or failed
     load(done) {
@@ -177,19 +178,34 @@ const SCENES = (() => {
     },
   };
 
-  function impact(o, t, { W, H, cols, rows }) {
-    if (footage.state !== 'ready') return;
-    const { image, frames } = footage;
-    const frame = Math.floor(t * 11) % frames, height = image.naturalHeight / frames;
-    const width = Math.min(640, height * W / H), left = Math.min(640 - width, Math.max(0, 330 - width / 2));
-    o.setTransform(1, 0, 0, 1, 0, 0);
-    o.drawImage(image, left, frame * height, width, height, 0, 0, cols, rows);
-  }
+  // How long each frame stays up, in seconds: slowest while the ball is struck.
+  const HOLD = Array.from({ length: footage.frames }, (_, i) => (i < 11 ? .09 : i < 19 ? .3 : .13));
+  HOLD[0] = .5;
+  HOLD[footage.frames - 1] = .9;
+  const SWING = HOLD.reduce((a, b) => a + b);
+  // With reduced motion main.js shows only t = 1001.2: make that the strike.
+  const STRIKE = HOLD.slice(0, 12).reduce((a, b) => a + b) + .1 - 1001.2;
 
-  // More contrast, then brighter. Done by hand because Safari has no canvas filter.
-  function brighten(L) {
-    const clamp = v => Math.min(1, Math.max(0, v));
-    for (let i = 0; i < L.length; i++) L[i] = clamp(clamp((L[i] - .5) * 1.5 + .5) * 1.7);
+  function impact(o, t, { W, H, cw, ch }) {
+    if (footage.state !== 'ready') return;
+    const { image, frames } = footage, width = image.naturalWidth, height = image.naturalHeight / frames;
+    let left = ((t + STRIKE) % SWING + SWING) % SWING, now = 0;
+    while (now < frames - 1 && left >= HOLD[now]) left -= HOLD[now++];
+    // Fill the stage, but on a very wide one keep the ball and club in view.
+    const scale = Math.min(Math.max(W / width, H / height), 1.5 * H / height);
+    o.setTransform(scale / cw, 0, 0, scale / ch, (W - width * scale) / 2 / cw, (H - height * scale) / ch);
+    o.globalCompositeOperation = 'lighten';
+    if (width * scale < W) { // carry the turf on to both sides
+      const turf = 104, side = (W / scale - width) / 2;
+      o.drawImage(image, 0, turf, 40, height - turf, -side, turf, side, height - turf);
+      o.drawImage(image, 0, turf, 40, height - turf, width, turf, side, height - turf);
+    }
+    for (let i = Math.max(0, now - 7); i <= now; i++) { // earlier frames fade into a trail
+      o.globalAlpha = i === now ? 1 : .55 * .78 ** (now - i);
+      o.drawImage(image, 0, i * height, width, height, 0, 0, width, height);
+    }
+    o.globalAlpha = 1;
+    o.globalCompositeOperation = 'source-over';
   }
 
   return {
@@ -198,6 +214,6 @@ const SCENES = (() => {
     ghstat: { draw: checks },
     infi9: { draw: infinity },
     'pureplay-accessory-go': { shade: golfBall },
-    square_impact: { draw: impact, shade: brighten, footage, caption: 'Real footage, 500 fps. Drag to swing' },
+    square_impact: { draw: impact, footage, caption: 'A real shot at 500 fps. Drag to swing' },
   };
 })();
