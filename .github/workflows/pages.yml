@@ -1,0 +1,61 @@
+name: pages
+
+# Publishes the site to GitHub Pages. Pull requests only build and check it.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "23 9 * * *" # daily, to refresh the numbers
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test
+        run: python3 -m unittest discover -s tests -v
+      # Everything in site/ is public. Nothing else is published.
+      - name: Collect the site files
+        run: cp -R site _site
+      # Falls back to the committed numbers if the GitHub API doesn't answer.
+      - name: Refresh commit counts, versions and contributions
+        run: python3 scripts/update_numbers.py _site/index.html
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      # A new address per commit, so a cached old file is never used with a new page.
+      - name: Add the commit to the CSS and JS addresses
+        run: |
+          sed -Ei "s#\"(/(css|js)/[^\"?]+)\"#\"\1?v=${GITHUB_SHA::12}\"#g" _site/*.html
+          grep -HoE '/(css|js)/[^"]+' _site/*.html
+          test "$(grep -oE '/(css|js)/[^"]+' _site/index.html | grep -c "?v=${GITHUB_SHA::12}")" = 4
+          find _site -type f -printf '%s %P\n' | sort -k2
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
