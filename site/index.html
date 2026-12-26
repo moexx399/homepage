@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Brandon Moe</title>
+  <meta name="description" content="Application security engineer. I build terminal tools, and a few things for golf.">
+  <meta name="theme-color" content="#0c0f14">
+  <link rel="canonical" href="https://brandon-moe.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://brandon-moe.com/">
+  <meta property="og:title" content="Brandon Moe">
+  <meta property="og:description" content="Application security engineer. I build terminal tools, and a few things for golf.">
+  <meta property="og:image" content="https://brandon-moe.com/images/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A list of projects next to a vault dial drawn in terminal characters">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Brandon Moe">
+  <meta name="twitter:description" content="Application security engineer. I build terminal tools, and a few things for golf.">
+  <meta name="twitter:image" content="https://brandon-moe.com/images/preview.png">
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/site.css">
+  <noscript><link rel="stylesheet" href="/css/noscript.css"></noscript>
+  <script defer src="/js/scenes.js"></script>
+  <script defer src="/js/main.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Brandon Moe</h1>
+      <p>Application security engineer. I build terminal tools, and a few things for golf.</p>
+    </div>
+    <nav aria-label="Site">
+      <button type="button" data-view="projects" aria-current="true">Projects</button>
+      <button type="button" data-view="contributions">Contributions</button>
+      <a id="resume" href="https://resume.brandon-moe.com">Resume ↗</a>
+      <a id="github" href="https://github.com/moexx399/">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section id="left" aria-label="Projects">
+      <div class="row head" aria-hidden="true"><span>NAME</span><span>LANG</span><span>COMMITS</span><span>LATEST</span></div>
+      <!-- scripts/update_numbers.py refreshes the numbers and the order when the site is published. -->
+      <div id="list">
+        <a class="row item" data-project="vaultctx" href="https://github.com/moexx399/vaultctx">
+          <span>vaultctx</span>
+          <span>Go</span>
+          <span><span data-commits>116</span><span class="vh"> commits</span></span>
+          <span><span class="vh">latest version </span><span data-version>v0.3.3</span></span>
+        </a>
+        <a class="row item" data-project="ghstat" href="https://github.com/moexx399/ghstat">
+          <span>ghstat</span>
+          <span>Go</span>
+          <span><span data-commits>69</span><span class="vh"> commits</span></span>
+          <span><span class="vh">latest version </span><span data-version>v1.2.2</span></span>
+        </a>
+        <a class="row item" data-project="square_impact" href="https://github.com/moexx399/square_impact">
+          <span>square_impact</span>
+          <span>Python</span>
+          <span><span data-commits>68</span><span class="vh"> commits</span></span>
+          <span><span class="vh">latest version </span><span data-version>v0.19.2</span></span>
+        </a>
+        <a class="row item" data-project="pureplay-accessory-go" href="https://github.com/moexx399/pureplay-accessory-go">
+          <span>pureplay-go</span>
+          <span>Go</span>
+          <span><span data-commits>59</span><span class="vh"> commits</span></span>
+          <span><span class="vh">latest version </span><span data-version>v0.4.0</span></span>
+        </a>
+        <a class="row item" data-project="infi9" href="https://github.com/moexx399/infi9">
+          <span>infi9</span>
+          <span>Go</span>
+          <span><span data-commits>54</span><span class="vh"> commits</span></span>
+          <span><span class="vh">latest version </span><span data-version>v0.6.3</span></span>
+        </a>
+        <a class="row item" data-project="vaultui" href="https://github.com/moexx399/vaultui">
+          <span>vaultui</span>
+          <span>Go</span>
+          <span><span data-commits>54</span><span class="vh"> commits</span></span>
+          <span><span class="vh">latest version </span><span data-version>v1.1.1</span></span>
+        </a>
+      </div>
+      <div id="desc" aria-live="polite">
+        <article data-about="vaultctx">
+          <h2>Jump between secret stores with one command.</h2>
+          <p>Fast context switching for HashiCorp Vault, like kubectx for Kubernetes. Each context remembers its address, namespace, TLS settings and auth method. It logs in for you and caches the token, so switching back is instant.</p>
+          <div class="acts">
+            <a class="open" href="https://github.com/moexx399/vaultctx">View project ↗</a>
+            <button type="button" class="cmd">Copy install command</button>
+            <code>brew install --cask moexx399/tap/vaultctx</code>
+          </div>
+        </article>
+        <article data-about="ghstat">
+          <h2>See at a glance whether your code is passing its checks.</h2>
+          <p>GitHub Actions and commit check status for your repos, in the terminal. A keyboard TUI, a one-shot CLI summary and a tmux badge that never blocks the status bar.</p>
+          <div class="acts">
+            <a class="open" href="https://github.com/moexx399/ghstat">View project ↗</a>
+            <button type="button" class="cmd">Copy install command</button>
+            <code>brew install --cask moexx399/tap/ghstat</code>
+          </div>
+        </article>
+        <article data-about="square_impact">
+          <h2>Watch the exact moment the club hits the ball, in slow motion.</h2>
+          <p>Instant high-speed replays from the Square Omni launch monitor’s own cameras. Pulls the frames around impact out of the camera board over USB and plays them back in slow motion, on the desktop or as an OBS overlay.</p>
+          <div class="acts">
+            <a class="open" href="https://github.com/moexx399/square_impact">View project ↗</a>
+            <button type="button" class="cmd">Copy install command</button>
+            <code>brew install moexx399/tap/square_impact</code>
+          </div>
+        </article>
+        <article data-about="pureplay-accessory-go">
+          <h2>Lets other apps follow and control a round of simulator golf.</h2>
+          <p>A Go client for the Pureplay golf Accessory API. Follows a round over WebSocket and, when the player allows it, changes aim and club.</p>
+          <div class="acts">
+            <a class="open" href="https://github.com/moexx399/pureplay-accessory-go">View project ↗</a>
+            <button type="button" class="cmd">Copy install command</button>
+            <code>go get github.com/moexx399/pureplay-accessory-go</code>
+          </div>
+        </article>
+        <article data-about="infi9">
+          <h2>Look through your team’s secrets with the values hidden until you ask.</h2>
+          <p>A k9s-style terminal UI for Infisical. Browse secrets, certificates and privileged access without leaving the terminal. Values stay hidden until you ask for one.</p>
+          <div class="acts">
+            <a class="open" href="https://github.com/moexx399/infi9">View project ↗</a>
+            <button type="button" class="cmd">Copy install command</button>
+            <code>brew install --cask moexx399/tap/infi9</code>
+          </div>
+        </article>
+        <article data-about="vaultui">
+          <h2>See who has access to what in a company’s secret store.</h2>
+          <p>A terminal UI for HashiCorp Vault admins. See what a user can do, find the identity behind a component, and check replication across every cluster. Read-only.</p>
+          <div class="acts">
+            <a class="open" href="https://github.com/moexx399/vaultui">View project ↗</a>
+            <button type="button" class="cmd">Copy install command</button>
+            <code>brew install --cask moexx399/tap/vaultui</code>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section id="stage">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div id="cap">Drag to play</div>
+      <div id="step">
+        <button type="button" id="prev" aria-label="Previous project">←</button>
+        <span id="count"></span>
+        <button type="button" id="next" aria-label="Next project">→</button>
+      </div>
+      <section id="panel" aria-labelledby="panel-title" hidden>
+        <button type="button" class="close">Close ✕</button>
+        <h2 id="panel-title" tabindex="-1">Contributions to other projects</h2>
+        <ul>
+          <li>
+            <a href="https://github.com/hatchet-dev/hatchet-charts/pull/26"><strong>Hatchet</strong></a>
+            <span>Helm chart image repository and tag overrides</span>
+            <span class="ok" data-state>merged</span>
+          </li>
+          <li>
+            <a href="https://github.com/vitali87/croft/pull/2952"><strong>Croft</strong></a>
+            <span>Option to start with the terminal panel hidden</span>
+            <span class="ok" data-state>merged</span>
+          </li>
+          <li>
+            <a href="https://github.com/hashicorp/vault/pull/32119"><strong>HashiCorp Vault</strong></a>
+            <span>CLI health endpoint for cluster validation</span>
+            <span class="wait" data-state>open PR</span>
+          </li>
+          <li>
+            <a href="https://github.com/Infisical/cli/pull/564"><strong>Infisical CLI</strong></a>
+            <span>kubernetes xray: how secrets flow through a namespace</span>
+            <span class="wait" data-state>open PR</span>
+          </li>
+        </ul>
+      </section>
+    </section>
+  </main>
+  <footer>
+    <form id="prompt">
+      <label for="in" aria-hidden="true">:</label>
+      <input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type resume or a project name" aria-label="Command: type resume or a project name">
+      <span id="said" class="vh" role="status"></span>
+    </form>
+    <span class="keys"><button type="button" id="key-next"><kbd>j</kbd> next</button><button type="button" id="key-prev"><kbd>k</kbd> previous</button><button type="button" id="key-open"><kbd>enter</kbd> open</button><button type="button" id="key-copy"><kbd>c</kbd> copy</button></span>
+  </footer>
+</body>
+</html>
