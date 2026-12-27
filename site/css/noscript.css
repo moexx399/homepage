@@ -5,9 +5,10 @@ nav button,button.cmd,.close,.shot span,#scene,#cap,#step,footer{display:none!im
 #left{border:0;overflow:visible}
 #list:not([role]) .item:first-child:not(:hover){background:none}
 #list:not([role]) .item:first-child{color:inherit;font-weight:400}
-#list:not([role]) .item:first-child:hover{background:#161b24}
+#list:not([role]) .item:first-child:hover{background:var(--hover)}
 #desc:not(.ready) article,#desc:not(.ready) article~article{display:block;margin-bottom:36px}
 #desc code{display:flex;align-items:center;min-height:48px;overflow-wrap:anywhere;color:var(--dim)}
 #stage{height:auto!important;border-top:1px solid var(--line)}
 .view[hidden]{display:block!important;position:static;border-bottom:1px solid var(--line)}
+.view.help{display:none!important}
 [data-detail]{margin-bottom:64px}

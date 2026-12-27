@@ -7,6 +7,28 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
 PAGES = ["index.html", "404.html"]
+POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
+
+
+def themes():
+    """{theme: {name: color}}, with each project's color under the project's name."""
+    css = (SITE / "css/site.css").read_text(encoding="utf-8")
+    default = dict(re.findall(r"--([a-z]+):([^;}]+)", re.search(r"(?m)^:root\{(.*)\}$", css)[1]))
+    default |= dict(re.findall(r'(?m)^\[data-project="([^"]+)"\]\{--c:([^}]+)\}', css))
+    found = {"night": default}
+    for name, values in re.findall(r"(?m)^\[data-theme=(\w+)\]\{(.*)\}$", css):
+        found[name] = dict(re.findall(r"--([a-z]+):([^;}]+)", values))
+        found[name] |= dict(re.findall(rf'(?m)^\[data-theme={name}\] \[data-project="([^"]+)"\]\{{--c:([^}}]+)\}}', css))
+    return found
+
+
+def contrast(one, two):
+    def luminance(color):
+        parts = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = (p / 12.92 if p <= .04045 else ((p + .055) / 1.055) ** 2.4 for p in parts)
+        return .2126 * r + .7152 * g + .0722 * b
+    low, high = sorted((luminance(one), luminance(two)))
+    return (high + .05) / (low + .05)
 
 
 class Tags(HTMLParser):
@@ -44,6 +66,7 @@ class Site(unittest.TestCase):
                 self.assertEqual(len(policy), 1)
                 self.assertIn("default-src 'none'", policy[0])
                 self.assertNotIn("unsafe", policy[0])
+                self.assertEqual(policy[0], POLICY if page == "index.html" else POLICY.replace(" script-src 'self';", ""))
                 for tag, attrs in tags:  # the policy would block these
                     self.assertFalse(tag == "style" or "style" in attrs or any(a.startswith("on") for a in attrs), (tag, attrs))
                     self.assertFalse(tag == "script" and "src" not in attrs)
@@ -59,6 +82,42 @@ class Site(unittest.TestCase):
                 self.assertEqual(page.count(f'data-about="{project}"'), 1)
                 self.assertRegex(css, rf'\[data-project="{re.escape(project)}"\]\{{--c:#[0-9a-f]{{6}}\}}')
                 self.assertRegex(scenes, rf"(?m)^    '?{re.escape(project)}'?: \{{")
+
+    def test_every_theme_is_complete_and_readable(self):
+        page = (SITE / "index.html").read_text(encoding="utf-8")
+        projects = re.findall(r'data-project="([^"]+)"', page)
+        script = (SITE / "js/theme.js").read_text(encoding="utf-8")
+        found = themes()
+        self.assertEqual(re.findall(r"\['(\w+)', '(#[0-9a-f]{6})'\]", script), [(name, t["bg"]) for name, t in found.items()])
+        self.assertEqual(re.findall(r'data-run="theme (\w+)"', page), list(found))
+        for name, theme in found.items():
+            self.assertEqual(theme.keys(), found["night"].keys())
+            for key, color in theme.items():
+                with self.subTest(theme=name, color=key):
+                    self.assertRegex(color, r"^#[0-9a-f]{6}$")
+            for text in "ink", "soft", "dim", "ok", "wait", "a", *projects:
+                for back in "bg", "panel", "hover":
+                    with self.subTest(theme=name, text=text, on=back):
+                        self.assertGreaterEqual(contrast(theme[text], theme[back]), 4.5)
+            for back in "a", "bright", *projects:
+                with self.subTest(theme=name, text="on", on=back):
+                    self.assertGreaterEqual(contrast(theme["on"], theme[back]), 4.5)
+
+    def test_the_theme_is_set_before_the_page_is_drawn(self):
+        tags = Tags("index.html").tags
+        addresses = [a.get("src") or a.get("href") for _, a in tags]
+        self.assertLess(addresses.index("/js/theme.js"), addresses.index("/css/site.css"))
+        self.assertIn(("script", {"src": "/js/theme.js"}), tags)
+
+    def test_help_lists_every_command(self):
+        page = (SITE / "index.html").read_text(encoding="utf-8")
+        script = (SITE / "js/main.js").read_text(encoding="utf-8")
+        listed = re.findall(r'data-run="(\w+)">:\1<', page)
+        commands = re.findall(r"(?m)^    \['(\w+)'", re.search(r"const commands = new Map\((.*?)\n  \]\);", script, re.S)[1])
+        self.assertTrue(commands)
+        self.assertEqual(sorted(listed), sorted(commands))
+        for name in re.findall(r"(?m)^    \['(\w+)'", re.search(r"const hidden = new Map\((.*?)\n  \]\);", script, re.S)[1]):
+            self.assertNotIn(f'data-run="{name}"', page)
 
     def test_every_project_has_details(self):
         page = (SITE / "index.html").read_text(encoding="utf-8")
@@ -88,7 +147,7 @@ class Site(unittest.TestCase):
         tags = Tags("index.html").tags
         ids = [a["id"] for _, a in tags if "id" in a]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertLessEqual({"about", "security", "contributions"}, set(ids))
+        self.assertLessEqual({"about", "security", "activity", "contributions"}, set(ids))
         for tag, attrs in tags:
             if tag == "a" and attrs["href"].startswith("#"):
                 self.assertIn(attrs["href"][1:], ids)

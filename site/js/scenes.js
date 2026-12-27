@@ -3,7 +3,7 @@
  *
  * draw(o, t) paints a small greyscale picture on a black canvas. The origin is
  * the middle of the stage, 1 unit is about a third of its shorter side, and t
- * is the time in seconds. main.js then prints the brightness as characters.
+ * is the time in seconds. stage.js then prints the brightness as characters.
  *
  * A scene can have shade(L, view, t) instead of, or after, draw: it writes
  * brightness (0 to 1) straight into the grid L, one value per character.
@@ -183,7 +183,7 @@ const SCENES = (() => {
   HOLD[0] = .5;
   HOLD[footage.frames - 1] = .9;
   const SWING = HOLD.reduce((a, b) => a + b);
-  // With reduced motion main.js shows only t = 1001.2: make that the strike.
+  // With reduced motion stage.js shows only t = 1001.2: make that the strike.
   const STRIKE = HOLD.slice(0, 12).reduce((a, b) => a + b) + .1 - 1001.2;
 
   function impact(o, t, { W, H, cw, ch }) {

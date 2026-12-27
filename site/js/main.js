@@ -5,7 +5,7 @@
 (() => {
   const $ = selector => document.querySelector(selector);
   const list = $('#list'), input = $('#in'), stage = $('#stage'), zoom = $('#zoom');
-  const buttons = document.querySelectorAll('nav button');
+  const buttons = document.querySelectorAll('nav button'), hint = input.placeholder;
 
   const projects = [...list.querySelectorAll('.item')].map(row => {
     const id = row.dataset.project, about = $(`[data-about="${id}"]`);
@@ -15,17 +15,16 @@
       about,
       detail: $(`[data-detail="${id}"]`),
       name: row.firstElementChild.textContent,
-      color: getComputedStyle(row).getPropertyValue('--c').trim() || '#facc15',
       scene: SCENES[id] || {},
     };
   });
 
   // The project list is always there. Every other view covers the stage.
-  const views = { projects: null, details: $('#details'), contributions: $('#contributions'), about: $('#about') };
-  const security = $('#security');
+  const views = { projects: null, details: $('#details'), activity: $('#activity'), about: $('#about'), help: $('#help') };
+  const sections = { contributions: $('#contributions'), security: $('#security') };
   // These ids make the links work without JavaScript. With it, readAddress() opens
   // the views, and the browser's own jump would move the scroll position and the focus.
-  for (const element of [views.contributions, views.about, security, ...projects.map(p => p.detail)]) element.removeAttribute('id');
+  for (const element of [views.activity, views.about, views.help, ...Object.values(sections), ...projects.map(p => p.detail)]) element.removeAttribute('id');
 
   let selected = 0, shown = 'projects', section = null, openedFromRow = false;
 
@@ -35,6 +34,7 @@
     const hadFocus = list.contains(document.activeElement);
     selected = (index + projects.length) % projects.length;
     const project = projects[selected];
+    project.color = getComputedStyle(project.row).getPropertyValue('--c').trim(); // the theme decides
     document.documentElement.style.setProperty('--a', project.color);
     projects.forEach((p, i) => {
       p.row.setAttribute('aria-selected', i === selected);
@@ -63,7 +63,7 @@
     }
     const project = projects[selected];
     if (view) {
-      const title = (part ? security : name === 'details' ? project.detail : view).querySelector('h2');
+      const title = (part ? sections[part] : name === 'details' ? project.detail : view).querySelector('h2');
       // Stepping from the list keeps the focus there. Otherwise it goes to the view.
       if (name !== before || hadFocus || index === undefined) title.focus({ preventScroll: true });
       view.scrollTop = 0;
@@ -79,8 +79,10 @@
 
   // An address is only ever looked up here. It is never put into the page.
   const routes = new Map([
-    ['contributions', ['contributions']],
+    ['activity', ['activity']],
+    ['contributions', ['activity', undefined, 'contributions']],
     ['about', ['about']],
+    ['help', ['help']],
     ['security', ['about', undefined, 'security']],
   ]);
   projects.forEach((p, i) => {
@@ -138,26 +140,71 @@
     copy(place.querySelector('.install'), place.querySelector(open ? 'pre code' : 'code').textContent, open ? 'Select the text above to copy it' : undefined);
   }
 
-  function run(command) {
-    const q = command.trim().replace(/^:/, '').toLowerCase();
-    if (!q) return;
+  // Shown in the empty command line and read out by screen readers. Always plain text.
+  function say(text) {
+    input.placeholder = text;
+    $('#said').textContent = text;
+  }
+
+  function markTheme() {
+    document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.run === `theme ${THEME.current()}`));
+  }
+
+  function setTheme(wanted) {
+    const { names } = THEME;
+    const name = wanted ? names.find(n => n.startsWith(wanted)) : names[(names.indexOf(THEME.current()) + 1) % names.length];
+    if (!name) return say(`no theme "${wanted}": ${names.join(', ')}`);
+    THEME.set(name);
+    markTheme();
+    pick(selected); // the project's color and the scene follow the theme
+    say(`theme: ${name}`);
+  }
+
+  /* ---- the command line ---- */
+
+  // When a few letters fit several commands, the first one wins.
+  const commands = new Map([
+    ['resume', () => { location.href = $('#resume').href; }],
+    ['github', () => { location.href = $('#github').href; }],
+    ['contributions', () => show(...routes.get('contributions'))],
+    ['about', () => show('about')],
+    ['security', () => show(...routes.get('security'))],
+    ['details', details],
+    ['projects', close],
+    ['activity', () => show('activity')],
+    ['theme', () => setTheme()],
+    ['help', () => show('help')],
+  ]);
+  // Not in Help.
+  const hidden = new Map([
+    ['oss', commands.get('contributions')],
+    ['q', () => { close(); say('no need to quit, stay a while'); }],
+    ['sudo', () => say('you already have all the power here')],
+    ['fore', () => say('heads up, golf ball coming through!')],
+  ]);
+
+  // A whole command wins over the first letters of a project, and those over the first letters of a command.
+  function find(q) {
+    const [word, ...rest] = q.split(/\s+/);
+    if (word === 'theme' && rest.length) return () => setTheme(rest.join(' '));
+    if (word === 'sudo') return hidden.get(word);
+    const exact = commands.get(q) || hidden.get(q);
+    if (exact) return exact;
     const index = projects.findIndex(p => p.id.startsWith(q) || p.name.startsWith(q));
+    return index >= 0 ? () => step(index) : commands.get([...commands.keys()].find(name => name.startsWith(q)));
+  }
+
+  function run(command) {
+    const q = command.trim().replace(/^:/, '').trim().toLowerCase();
+    if (!q) return;
+    const action = find(q), before = shown;
     input.value = '';
+    say(hint);
     $('#said').textContent = '';
-    if (index >= 0) step(index);
-    else if ('resume'.startsWith(q)) location.href = $('#resume').href;
-    else if ('github'.startsWith(q)) location.href = $('#github').href;
-    else if ('contributions'.startsWith(q) || q === 'oss') show('contributions');
-    else if ('about'.startsWith(q)) show('about');
-    else if ('security'.startsWith(q)) show('about', undefined, 'security');
-    else if ('details'.startsWith(q)) details();
-    else if ('projects'.startsWith(q)) close();
-    else {
-      input.placeholder = $('#said').textContent = `no match for "${q}"`;
-      return;
-    }
+    if (!action) return say(`no match for "${q}"`);
+    action();
     if (document.activeElement === input) input.blur();
-    if (!views[shown]) stage.scrollIntoView({ block: 'nearest' }); // on phones the prompt is far below it
+    if (!views[shown] && (before !== shown || input.placeholder === hint)) stage.scrollIntoView({ block: 'nearest' }); // on phones the prompt is far below it
   }
 
   /* ---- mouse, touch and keys ---- */
@@ -185,6 +232,16 @@
   onClick('.install, #key-copy', copyInstall);
   onClick('.view .close', close);
   buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+  for (const { name } of projects) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'cmd';
+    button.dataset.run = name;
+    button.textContent = `:${name}`;
+    $('.help .names').append(button);
+  }
+  onClick('[data-run]', e => run(e.currentTarget.dataset.run));
+  markTheme();
   $('#prompt').addEventListener('submit', e => {
     e.preventDefault();
     run(input.value);
@@ -215,7 +272,7 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const onRow = list.contains(e.target);
     // Arrows scroll the long views.
-    if (e.key.startsWith('Arrow') && !onRow && ['details', 'about'].includes(shown)) return;
+    if (e.key.startsWith('Arrow') && !onRow && views[shown]) return;
     const actions = {
       j: next,
       ArrowDown: next,

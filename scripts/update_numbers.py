@@ -5,9 +5,12 @@ Usage: GITHUB_TOKEN=... python3 scripts/update_numbers.py path/to/index.html
 
 Updates each project's commit count and latest release, and the state of each
 pull request under Contributions. Sorts the projects by commits, lists merged
-pull requests first and drops those that were closed without merging.
+pull requests first and drops those that were closed without merging. Rebuilds
+the activity log from the newest releases and merges.
 
 The page says what to look up: the project links and the pull request links.
+The log's links and words come from the page too. Only the version and the date
+of an entry come from the API.
 Everything the API returns is untrusted. A value is written only if it passes
 the checks below, otherwise the page keeps the one it has. An API failure is a
 warning, never an error, so the site still gets published.
@@ -19,11 +22,15 @@ import os
 import re
 import sys
 import urllib.request
+from datetime import datetime, timezone
 
 API = "https://api.github.com/graphql"
 MAX_COMMITS = 999_999
 MAX_REPLY = 1_000_000
+RELEASES_PER_PROJECT = 3
+LOG_LENGTH = 12
 VERSION = re.compile(r"v[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}")
+DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 STATES = {"MERGED": ("ok", "merged"), "OPEN": ("wait", "open PR")}
 
 ROW = re.compile(r'<a class="row item" data-project="([\w.-]+)" href="https://github\.com/([\w.-]+)/([\w.-]+)">.*?</a>', re.S)
@@ -32,6 +39,12 @@ PULL = re.compile(r'[ \t]*<li>\s*<a href="https://github\.com/([\w.-]+)/([\w.-]+
 COMMITS = re.compile(r"(<span data-commits>)([0-9]+)(</span>)")
 RELEASE = re.compile(r"(<span data-version>)([^<]*)(</span>)")
 STATE = re.compile(r'<span class="(ok|wait)" data-state>[^<]*</span>')
+LABEL = re.compile(r"<(?:span|strong)>([^<]+)</(?:span|strong)>")
+LOG = re.compile(r'(<ol class="log">\n)(.*?)([ \t]*</ol>)', re.S)
+ENTRY = re.compile(
+    r'[ \t]*<li>\s*<time datetime="([^"]*)">[^<]*</time>\s*<strong>[^<]+</strong>\s*'
+    r'<a href="https://github\.com/([\w.-]+/[\w.-]+/(?:releases|pull/[0-9]+))(?:/tag/[\w.]+)?">[^<]+</a>\s*</li>\n'
+)
 
 
 def warn(message):
@@ -46,12 +59,14 @@ def fetch(api, token, repos, pulls):
         parts.append(
             f"r{i}: repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) {{"
             " latestRelease { tagName }"
+            " releases(first: 20, orderBy: {field: CREATED_AT, direction: DESC})"
+            " { nodes { tagName publishedAt isDraft isPrerelease } }"
             " defaultBranchRef { target { ... on Commit { history { totalCount } } } } }"
         )
     for i, (owner, name, number) in enumerate(pulls):
         parts.append(
             f"p{i}: repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) {{"
-            f" pullRequest(number: {int(number)}) {{ state }} }}"
+            f" pullRequest(number: {int(number)}) {{ state mergedAt }} }}"
         )
     request = urllib.request.Request(
         api,
@@ -88,6 +103,66 @@ def valid_version(value):
     return isinstance(value, str) and VERSION.fullmatch(value) is not None
 
 
+def valid_date(value):
+    """An exact UTC time, as GitHub writes it, that isn't in the future."""
+    if not isinstance(value, str) or not DATE.fullmatch(value):
+        return False
+    try:
+        when = datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return False
+    return when <= datetime.now(timezone.utc)
+
+
+def newest_releases(repo):
+    """The newest valid releases as (date, version). Leaves out drafts and prereleases."""
+    nodes = dig(repo, "releases", "nodes")
+    found = {}
+    for node in nodes if isinstance(nodes, list) else []:
+        version, when = dig(node, "tagName"), dig(node, "publishedAt")
+        published = dig(node, "isDraft") is False and dig(node, "isPrerelease") is False
+        if published and valid_version(version) and valid_date(when):
+            found[version] = when
+    return sorted(((when, version) for version, when in found.items()), reverse=True)[:RELEASES_PER_PROJECT]
+
+
+def entry(when, name, what, link):
+    return (
+        "          <li>\n"
+        f'            <time datetime="{when}">{when[:10]}</time>\n'
+        f"            <strong>{name}</strong>\n"
+        f'            <a href="https://github.com/{link}">{what}</a>\n'
+        "          </li>\n"
+    )
+
+
+def activity(page, data):
+    """The activity log. A project or pull request without a valid answer keeps its committed entries."""
+    committed = {}
+    for match in ENTRY.finditer(LOG.search(page)[2]):
+        committed.setdefault(match[2], []).append((match[1], match[0]))
+
+    entries = []
+    for i, match in enumerate(ROW.finditer(page)):
+        source, name = f"{match[2]}/{match[3]}/releases", LABEL.search(match[0])[1]
+        found = newest_releases(dig(data, f"r{i}"))
+        if found:
+            entries += [(when, entry(when, name, f"Released {version}", f"{source}/tag/{version}")) for when, version in found]
+        else:
+            warn(f"{match[1]}: no valid releases, keeping the committed activity")
+            entries += committed.get(source, [])
+    for i, match in enumerate(PULL.finditer(page)):
+        source, (name, what) = f"{match[1]}/{match[2]}/pull/{match[3]}", LABEL.findall(match[0])[:2]
+        state, when = (dig(data, f"p{i}", "pullRequest", key) for key in ("state", "mergedAt"))
+        if state == "MERGED" and valid_date(when):
+            entries.append((when, entry(when, name, f"Merged: {what}", source)))
+        elif state not in ("OPEN", "CLOSED"):
+            warn(f"{source}: no valid merge date, keeping the committed activity")
+            entries += committed.get(source, [])
+    entries.sort(key=lambda e: e[0], reverse=True)
+    return "".join(block for _, block in entries[:LOG_LENGTH])
+
+
 def replace_each(pattern, text, blocks):
     """Put the given blocks, in order, where the pattern matches."""
     remaining = iter(blocks)
@@ -95,6 +170,7 @@ def replace_each(pattern, text, blocks):
 
 
 def update(page, data):
+    log = activity(page, data)
     rows = []
     for i, match in enumerate(ROW.finditer(page)):
         row, project = match[0], match[1]
@@ -127,6 +203,7 @@ def update(page, data):
     pulls.sort(key=lambda item: STATE.search(item)[1] != "ok")
 
     abouts = {m[1]: m[0] for m in ABOUT.finditer(page)}
+    page = LOG.sub(lambda m: m[1] + log + m[3], page)
     page = replace_each(ROW, page, [row for _, _, row in rows])
     page = replace_each(ABOUT, page, [abouts[project] for _, project, _ in rows])
     return replace_each(PULL, page, pulls)
@@ -146,6 +223,14 @@ def check(page):
     pulls = [m[0] for m in PULL.finditer(page)]
     if len(pulls) != page.count("data-state") or any(len(STATE.findall(p)) != 1 for p in pulls):
         sys.exit("error: every contribution needs a pull request link and one state")
+    if any(len(LABEL.findall(p)) != 2 for p in pulls):
+        sys.exit("error: every contribution needs a name and a description")
+    logs = LOG.findall(page)
+    if len(logs) != 1:
+        sys.exit("error: the page needs one activity log")
+    dates = [m[1] for m in ENTRY.finditer(logs[0][1])]
+    if not dates or len(dates) != logs[0][1].count("<li") or not all(map(valid_date, dates)):
+        sys.exit("error: every activity entry needs a date, a name and a link in the documented form")
 
 
 def main():

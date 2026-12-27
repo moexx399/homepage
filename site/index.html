@@ -22,6 +22,7 @@
   <meta name="twitter:image" content="https://brandon-moe.com/images/preview.png">
   <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
   <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/js/theme.js"></script><!-- not deferred, so the page never shows in the wrong colors first -->
   <link rel="stylesheet" href="/css/site.css">
   <noscript><link rel="stylesheet" href="/css/noscript.css"></noscript>
   <script defer src="/js/scenes.js"></script>
@@ -36,8 +37,9 @@
     </div>
     <nav aria-label="Site">
       <button type="button" data-view="projects" aria-current="true">Projects</button>
-      <button type="button" data-view="contributions">Contributions</button>
+      <button type="button" data-view="activity">Activity</button>
       <button type="button" data-view="about">About</button>
+      <button type="button" data-view="help">Help</button>
       <a id="resume" href="https://resume.brandon-moe.com">Resume ↗</a>
       <a id="github" href="https://github.com/moexx399/">GitHub ↗</a>
     </nav>
@@ -50,37 +52,37 @@
         <a class="row item" data-project="vaultctx" href="https://github.com/moexx399/vaultctx">
           <span>vaultctx</span>
           <span>Go</span>
-          <span><span data-commits>116</span><span class="vh"> commits</span></span>
+          <span><span data-commits>122</span><span class="vh"> commits</span></span>
           <span><span class="vh">latest version </span><span data-version>v0.3.3</span></span>
         </a>
         <a class="row item" data-project="ghstat" href="https://github.com/moexx399/ghstat">
           <span>ghstat</span>
           <span>Go</span>
-          <span><span data-commits>69</span><span class="vh"> commits</span></span>
+          <span><span data-commits>73</span><span class="vh"> commits</span></span>
           <span><span class="vh">latest version </span><span data-version>v1.2.2</span></span>
         </a>
         <a class="row item" data-project="square_impact" href="https://github.com/moexx399/square_impact">
           <span>square_impact</span>
           <span>Python</span>
-          <span><span data-commits>68</span><span class="vh"> commits</span></span>
+          <span><span data-commits>72</span><span class="vh"> commits</span></span>
           <span><span class="vh">latest version </span><span data-version>v0.19.2</span></span>
         </a>
         <a class="row item" data-project="pureplay-accessory-go" href="https://github.com/moexx399/pureplay-accessory-go">
           <span>pureplay-go</span>
           <span>Go</span>
-          <span><span data-commits>59</span><span class="vh"> commits</span></span>
+          <span><span data-commits>61</span><span class="vh"> commits</span></span>
           <span><span class="vh">latest version </span><span data-version>v0.4.0</span></span>
         </a>
         <a class="row item" data-project="infi9" href="https://github.com/moexx399/infi9">
           <span>infi9</span>
           <span>Go</span>
-          <span><span data-commits>54</span><span class="vh"> commits</span></span>
+          <span><span data-commits>58</span><span class="vh"> commits</span></span>
           <span><span class="vh">latest version </span><span data-version>v0.6.3</span></span>
         </a>
         <a class="row item" data-project="vaultui" href="https://github.com/moexx399/vaultui">
           <span>vaultui</span>
           <span>Go</span>
-          <span><span data-commits>54</span><span class="vh"> commits</span></span>
+          <span><span data-commits>58</span><span class="vh"> commits</span></span>
           <span><span class="vh">latest version </span><span data-version>v1.1.1</span></span>
         </a>
       </div>
@@ -155,33 +157,128 @@
         <span id="count"></span>
         <button type="button" id="next" aria-label="Next project">→</button>
       </div>
-      <section class="view contributions" id="contributions" aria-labelledby="contributions-title" hidden>
+      <section class="view" id="activity" aria-labelledby="activity-title" hidden>
         <div class="bar">
-          <h2 id="contributions-title" tabindex="-1">Contributions to other projects</h2>
+          <h2 id="activity-title" tabindex="-1">Recent activity</h2>
           <button type="button" class="close">Close ✕</button>
         </div>
-        <ul>
+        <p>New versions of my projects, and my changes that other projects accepted. Newest first.</p>
+        <!-- scripts/update_numbers.py rewrites this list when the site is published. -->
+        <ol class="log">
           <li>
-            <a href="https://github.com/hatchet-dev/hatchet-charts/pull/26"><strong>Hatchet</strong></a>
-            <span>Helm chart image repository and tag overrides</span>
-            <span class="ok" data-state>merged</span>
+            <time datetime="2026-12-26T19:20:57Z">2026-12-26</time>
+            <strong>square_impact</strong>
+            <a href="https://github.com/moexx399/square_impact/releases/tag/v0.19.2">Released v0.19.2</a>
           </li>
           <li>
-            <a href="https://github.com/vitali87/croft/pull/2952"><strong>Croft</strong></a>
-            <span>Option to start with the terminal panel hidden</span>
-            <span class="ok" data-state>merged</span>
+            <time datetime="2026-12-26T18:57:24Z">2026-12-26</time>
+            <strong>infi9</strong>
+            <a href="https://github.com/moexx399/infi9/releases/tag/v0.6.3">Released v0.6.3</a>
           </li>
           <li>
-            <a href="https://github.com/hashicorp/vault/pull/32119"><strong>HashiCorp Vault</strong></a>
-            <span>CLI health endpoint for cluster validation</span>
-            <span class="wait" data-state>open PR</span>
+            <time datetime="2026-12-26T18:27:59Z">2026-12-26</time>
+            <strong>ghstat</strong>
+            <a href="https://github.com/moexx399/ghstat/releases/tag/v1.2.2">Released v1.2.2</a>
           </li>
           <li>
-            <a href="https://github.com/Infisical/cli/pull/564"><strong>Infisical CLI</strong></a>
-            <span>kubernetes xray: how secrets flow through a namespace</span>
-            <span class="wait" data-state>open PR</span>
+            <time datetime="2026-12-26T15:30:23Z">2026-12-26</time>
+            <strong>vaultctx</strong>
+            <a href="https://github.com/moexx399/vaultctx/releases/tag/v0.3.3">Released v0.3.3</a>
           </li>
+          <li>
+            <time datetime="2026-12-25T21:58:09Z">2026-12-25</time>
+            <strong>ghstat</strong>
+            <a href="https://github.com/moexx399/ghstat/releases/tag/v1.2.1">Released v1.2.1</a>
+          </li>
+          <li>
+            <time datetime="2026-12-25T21:55:54Z">2026-12-25</time>
+            <strong>infi9</strong>
+            <a href="https://github.com/moexx399/infi9/releases/tag/v0.6.2">Released v0.6.2</a>
+          </li>
+          <li>
+            <time datetime="2026-12-25T21:53:36Z">2026-12-25</time>
+            <strong>vaultctx</strong>
+            <a href="https://github.com/moexx399/vaultctx/releases/tag/v0.3.2">Released v0.3.2</a>
+          </li>
+          <li>
+            <time datetime="2026-12-25T21:51:09Z">2026-12-25</time>
+            <strong>vaultui</strong>
+            <a href="https://github.com/moexx399/vaultui/releases/tag/v1.1.1">Released v1.1.1</a>
+          </li>
+          <li>
+            <time datetime="2026-12-15T23:05:09Z">2026-12-15</time>
+            <strong>infi9</strong>
+            <a href="https://github.com/moexx399/infi9/releases/tag/v0.6.1">Released v0.6.1</a>
+          </li>
+          <li>
+            <time datetime="2026-12-13T20:28:57Z">2026-12-13</time>
+            <strong>ghstat</strong>
+            <a href="https://github.com/moexx399/ghstat/releases/tag/v1.2.0">Released v1.2.0</a>
+          </li>
+          <li>
+            <time datetime="2026-12-13T20:12:39Z">2026-12-13</time>
+            <strong>pureplay-go</strong>
+            <a href="https://github.com/moexx399/pureplay-accessory-go/releases/tag/v0.4.0">Released v0.4.0</a>
+          </li>
+          <li>
+            <time datetime="2026-12-13T05:23:34Z">2026-12-13</time>
+            <strong>vaultctx</strong>
+            <a href="https://github.com/moexx399/vaultctx/releases/tag/v0.3.1">Released v0.3.1</a>
+          </li>
+        </ol>
+        <section class="contributions" id="contributions" aria-labelledby="contributions-title">
+          <h2 id="contributions-title" tabindex="-1">Contributions to other projects</h2>
+          <ul>
+            <li>
+              <a href="https://github.com/hatchet-dev/hatchet-charts/pull/26"><strong>Hatchet</strong></a>
+              <span>Helm chart image repository and tag overrides</span>
+              <span class="ok" data-state>merged</span>
+            </li>
+            <li>
+              <a href="https://github.com/vitali87/croft/pull/2952"><strong>Croft</strong></a>
+              <span>Option to start with the terminal panel hidden</span>
+              <span class="ok" data-state>merged</span>
+            </li>
+            <li>
+              <a href="https://github.com/hashicorp/vault/pull/32119"><strong>HashiCorp Vault</strong></a>
+              <span>CLI health endpoint for cluster validation</span>
+              <span class="wait" data-state>open PR</span>
+            </li>
+            <li>
+              <a href="https://github.com/Infisical/cli/pull/564"><strong>Infisical CLI</strong></a>
+              <span>kubernetes xray: how secrets flow through a namespace</span>
+              <span class="wait" data-state>open PR</span>
+            </li>
+          </ul>
+        </section>
+      </section>
+      <section class="view help" id="help" aria-labelledby="help-title" hidden>
+        <div class="bar">
+          <h2 id="help-title" tabindex="-1">Help</h2>
+          <button type="button" class="close">Close ✕</button>
+        </div>
+        <p>Choose a command here, or type it on the line at the bottom of the page. On a keyboard, <kbd>:</kbd> takes you there.</p>
+        <ul class="commands">
+          <li><button type="button" class="cmd" data-run="projects">:projects</button> <span>Back to the list of projects</span></li>
+          <li><button type="button" class="cmd" data-run="details">:details</button> <span>More about the selected project</span></li>
+          <li><button type="button" class="cmd" data-run="activity">:activity</button> <span>What’s new</span></li>
+          <li><button type="button" class="cmd" data-run="contributions">:contributions</button> <span>My work on other people’s projects</span></li>
+          <li><button type="button" class="cmd" data-run="about">:about</button> <span>Who I am and how to reach me</span></li>
+          <li><button type="button" class="cmd" data-run="security">:security</button> <span>How I secure these projects</span></li>
+          <li><button type="button" class="cmd" data-run="resume">:resume</button> <span>Go to my resume</span></li>
+          <li><button type="button" class="cmd" data-run="github">:github</button> <span>Go to my GitHub profile</span></li>
+          <li><button type="button" class="cmd" data-run="theme">:theme</button> <span>Next color theme</span></li>
+          <li><button type="button" class="cmd" data-run="help">:help</button> <span>This list</span></li>
         </ul>
+        <h3>Color themes</h3>
+        <div class="acts themes">
+          <button type="button" class="cmd" data-run="theme night">:theme night</button>
+          <button type="button" class="cmd" data-run="theme amber">:theme amber</button>
+          <button type="button" class="cmd" data-run="theme ocean">:theme ocean</button>
+          <button type="button" class="cmd" data-run="theme paper">:theme paper</button>
+        </div>
+        <h3>Go to a project</h3>
+        <div class="acts names"></div>
       </section>
       <section class="view" id="about" aria-labelledby="about-title" hidden>
         <div class="bar">
@@ -435,7 +532,7 @@ scoop install moexx399/vaultui</code></pre>
   <footer>
     <form id="prompt">
       <label for="in" aria-hidden="true">:</label>
-      <input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type resume or a project name" aria-label="Command: type resume or a project name">
+      <input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help or a project name" aria-label="Command: type help or a project name">
       <span id="said" class="vh" role="status"></span>
     </form>
     <span class="keys"><button type="button" id="key-next"><kbd>j</kbd> next</button><button type="button" id="key-prev"><kbd>k</kbd> previous</button><button type="button" id="key-details"><kbd>enter</kbd> details</button><button type="button" id="key-copy"><kbd>c</kbd> copy</button></span>
