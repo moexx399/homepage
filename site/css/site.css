@@ -89,8 +89,28 @@ main{display:grid;grid-template-columns:minmax(440px,5fr) 7fr;min-height:0;borde
 #step button:hover{background:var(--a);color:var(--on);border-color:var(--a)}
 #step span{padding:0 8px;color:var(--dim)}
 
+/* The golf game. Around the ball a drag is a pull, everywhere else it scrolls the page. */
+#play{position:absolute;left:24px;bottom:58px}
+.playing>#play,.playing>#cap,.playing>#step{visibility:hidden}
+#stage.playing canvas{cursor:default}
+#game{position:absolute;inset:0;pointer-events:none}
+#game>*{position:absolute}
+#game button,#ball{pointer-events:auto}
+#ball{inset:54% 20% 0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#ball:focus-visible{outline:0}
+#ball:focus-visible::after{content:'';position:absolute;left:50%;top:46%;width:84px;height:68px;translate:-50% -50%;outline:2px solid var(--a)}
+#ball.held{cursor:grabbing}
+#score,#power{background:var(--bg);padding:2px 8px}
+#score{left:16px;top:12px;max-width:calc(100% - 120px)}
+#yards{font-size:26px;line-height:1.2;margin-right:8px}
+#best,#note{color:var(--soft)}
+#keys{color:var(--dim)}
+#power{left:16px;bottom:22px;white-space:pre;color:var(--a);font-weight:700}
+#exit{right:20px;top:14px;background:var(--bg)}
+#again{right:20px;bottom:14px}
+
 /* Views that cover the stage: activity, about, help and project details. */
-.covered>canvas,.covered>#cap,.covered>#step{visibility:hidden}
+.covered>canvas,.covered>#play,.covered>#cap,.covered>#step{visibility:hidden}
 .view{position:absolute;inset:0;background:var(--bg);padding:0 34px 30px;overflow:auto;overflow-wrap:break-word}
 .view h2{font-size:24px;line-height:1.3;margin-bottom:18px}
 .view h2:focus{outline:0}
@@ -190,6 +210,13 @@ footer{display:flex;align-items:center;gap:20px;padding:0 24px;min-height:52px;c
   #prompt input{font-size:16px} /* iOS zooms in on smaller inputs */
   #cap{left:8px;bottom:auto;top:6px}
   #step{right:8px;bottom:8px}
+  #play{left:8px;bottom:12px}
+  #stage.playing{height:max(44vh,min(86vh,330px))} /* a phone held sideways is very low */
+  #score{left:8px;top:6px}
+  #keys{display:none}
+  #power{left:8px;bottom:18px}
+  #exit{right:8px;top:8px}
+  #again{right:8px;bottom:8px}
 }
 @media(max-width:480px){
   nav{align-self:stretch}
