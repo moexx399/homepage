@@ -10,6 +10,8 @@ A single page that lists my open source projects next to a scene drawn in termin
 | `site/index.html` | All the text, links and numbers. The page works without JavaScript |
 | `site/js/scenes.js` | One scene per project |
 | `site/js/stage.js` | Prints the scenes as characters |
+| `site/js/golf.js` | The golf game in the square_impact scene |
+| `site/js/flight.js` | How far a shot goes in the game |
 | `site/js/theme.js` | Picks the color theme before the page is drawn |
 | `site/js/main.js` | Selection, views, shareable links, keys and the `:` command line |
 | `scripts/update_numbers.py` | Refreshes the numbers and the activity log when the site is published |
@@ -22,7 +24,7 @@ python3 -m http.server -d site 8000
 
 Then open <http://localhost:8000>. Opening the file directly doesn't work, because its addresses start at the root of the site.
 
-Run the tests with `python3 -m unittest discover -s tests`. They need nothing but Python.
+Run the tests with `python3 -m unittest discover -s tests` and `node --test tests/flight.test.js`. They need nothing but Python and Node.
 
 ## Keys and links
 
@@ -34,9 +36,20 @@ Run the tests with `python3 -m unittest discover -s tests`. They need nothing bu
 | `c` | Copy the install command |
 | `:` or `/` | Type a command or a project name |
 
-The commands are `projects`, `details`, `activity`, `contributions`, `about`, `security`, `resume`, `github`, `theme` and `help`. The first few letters are enough. A whole command wins over the first letters of a project, and those win over the first letters of a command. The Help button lists them all, and each can be clicked. A few more aren't listed.
+The commands are `projects`, `details`, `activity`, `contributions`, `about`, `security`, `resume`, `github`, `golf`, `theme` and `help`. The first few letters are enough. A whole command wins over the first letters of a project, and those win over the first letters of a command. The Help button lists them all, and each can be clicked. A few more aren't listed.
 
-Everything has an address to share: `#infi9` selects a project, `#infi9/details` opens its details, and `#activity`, `#contributions`, `#about`, `#security` and `#help` open those. The address follows the screen. Opening or closing a view is a step for the back button, moving between projects is not. An unknown address shows the normal page.
+Everything has an address to share: `#infi9` selects a project, `#infi9/details` opens its details, and `#activity`, `#contributions`, `#about`, `#security`, `#help` and `#golf` open those. The address follows the screen. Opening or closing a view is a step for the back button, moving between projects is not. An unknown address shows the normal page.
+
+## The golf game
+
+"Play golf" on the square_impact scene, `:golf` or `#golf` starts it. Exit or `esc` goes back to the footage.
+
+- Drag the ball back and let go. The length of the drag is the power, and the ball flies the opposite way, like a slingshot.
+- With the keyboard, hold `space` for power and let go to hit. The left and right arrows aim.
+- A very short pull doesn't count, and neither does one that is interrupted, for example by turning the phone.
+- The best distance lasts until the page is closed. Nothing is saved.
+
+It is only a game. The distances in `site/js/flight.js` are made up to feel right, with 250 to 300 yards at full power, and have nothing to do with launch monitor data. The same pull always gives the same shot, and `tests/flight.test.js` checks that. With reduced motion the ball doesn't fly: the path and the result appear at once.
 
 ## Color themes
 

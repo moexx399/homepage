@@ -5,6 +5,10 @@
  * STAGE.pick(project)   show this project's scene; it needs { scene, color }.
  *                       Call it again after a change of theme
  * STAGE.cover(covered)  stop drawing while a view covers the stage
+ * STAGE.play(scene)     show the golf game instead, until STAGE.play(null). It can
+ *                       also have labels(stage), text for the grid, and busy(),
+ *                       true if it needs every frame even with reduced motion
+ * STAGE.redraw()        ask for a frame, after the game has changed
  */
 const STAGE = (() => {
   const $ = selector => document.querySelector(selector);
@@ -16,7 +20,7 @@ const STAGE = (() => {
   let W = 0, H = 0, cols = 0, rows = 0, cw = 1, ch = 1, font = '';
   let mouseX = -1e4, mouseY = -1e4, dragFrom = null, dragged = 0;
   let clock = 1.2, lastFrame = 0, pickedAt = -1e9, request = 0, onScreen = true;
-  let project = null, covered = false, paper = '', shades = [];
+  let project = null, game = null, covered = false, paper = '', shades = [];
 
   function measure() {
     if (covered) return; // a view can make the stage very tall; uncovering measures again
@@ -37,7 +41,7 @@ const STAGE = (() => {
   }
 
   function brightness(scene, t) {
-    const R = Math.min(W, H) * .34, stage = { W, H, cols, rows, cw, ch, R };
+    const R = Math.min(W, H) * .34, stage = { W, H, cols, rows, cw, ch, R, still: stillness.matches };
     o.setTransform(1, 0, 0, 1, 0, 0);
     o.fillStyle = '#000';
     o.fillRect(0, 0, cols, rows);
@@ -46,7 +50,11 @@ const STAGE = (() => {
     const pixels = o.getImageData(0, 0, cols, rows).data, L = new Float32Array(cols * rows);
     for (let i = 0; i < L.length; i++) L[i] = pixels[i * 4] / 255;
     scene.shade?.(L, stage, t);
-    return L;
+    const marks = new Map(); // characters to print as they are
+    for (const { text, col, row } of scene.labels?.(stage) || []) {
+      [...text].forEach((char, i) => { if (col + i >= 0 && col + i < cols) marks.set(row * cols + col + i, char); });
+    }
+    return { L, marks };
   }
 
   // The color, faded into the background. Both are written like #0c0f14.
@@ -55,7 +63,7 @@ const STAGE = (() => {
     return `rgb(${a.map((v, i) => Math.round(v * k + b[i] * (1 - k)))})`;
   }
 
-  function print(L, now, settled) {
+  function print({ L, marks }, now, settled) {
     // Four passes, one per shade, so each line of text is drawn in one go.
     g.fillStyle = paper;
     g.fillRect(0, 0, W, H);
@@ -72,6 +80,10 @@ const STAGE = (() => {
         } else if (v > .035) {
           char = RAMP[Math.min(RAMP.length - 1, 1 + v * (RAMP.length - 1) | 0)];
           shade = v > .78 ? 3 : v > .45 ? 2 : v > .2 ? 1 : 0;
+        }
+        if (marks.size && marks.has(y * cols + x)) {
+          char = marks.get(y * cols + x);
+          shade = 3;
         }
         for (let q = 0; q < 4; q++) text[q] += q === shade ? char : ' ';
       }
@@ -90,18 +102,19 @@ const STAGE = (() => {
 
   function frame(now) {
     request = 0;
+    if (!cols || !rows) return; // the stage has lost its size since; measure() asks again
     const still = stillness.matches;
+    if (!still || game?.busy()) redraw();
     if (!still) {
-      redraw();
       if (now - lastFrame < 30) return;
       if (dragFrom === null) clock += Math.min(.1, (now - lastFrame) / 1000);
     }
     lastFrame = now;
-    print(brightness(project.scene, 1000 + clock + dragged), now, still ? 1 : Math.min(1, (now - pickedAt) / 650));
+    print(brightness(game || project.scene, 1000 + clock + dragged), now, still ? 1 : Math.min(1, (now - pickedAt) / 650));
   }
 
   canvas.addEventListener('pointerdown', e => {
-    if (e.button) return;
+    if (e.button || game) return;
     dragFrom = e.clientX;
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add('held');
@@ -119,7 +132,7 @@ const STAGE = (() => {
     });
   }
   $('#stage').addEventListener('pointermove', e => {
-    if (stillness.matches) return;
+    if (stillness.matches || game) return;
     const box = canvas.getBoundingClientRect();
     mouseX = (e.clientX - box.left) / cw;
     mouseY = (e.clientY - box.top) / ch;
@@ -155,6 +168,15 @@ const STAGE = (() => {
     if (!covered) measure();
   }
 
+  function play(scene) {
+    game = scene;
+    dragFrom = null;
+    canvas.classList.remove('held');
+    mouseX = -1e4;
+    pickedAt = performance.now();
+    redraw();
+  }
+
   measure();
   new ResizeObserver(measure).observe($('#stage'));
   new IntersectionObserver(([entry]) => {
@@ -178,5 +200,5 @@ const STAGE = (() => {
   if (document.readyState === 'complete') prefetch();
   else addEventListener('load', prefetch);
 
-  return { pick, cover };
+  return { pick, cover, play, redraw };
 })();

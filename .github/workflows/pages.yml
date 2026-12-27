@@ -23,6 +23,8 @@ jobs:
           persist-credentials: false
       - name: Test
         run: python3 -m unittest discover -s tests -v
+      - name: Test the golf distances
+        run: node --test tests/flight.test.js
       # Everything in site/ is public. Nothing else is published.
       - name: Collect the site files
         run: cp -R site _site
@@ -36,7 +38,7 @@ jobs:
         run: |
           sed -Ei "s#\"(/(css|js)/[^\"?]+)\"#\"\1?v=${GITHUB_SHA::12}\"#g" _site/*.html
           grep -HoE '/(css|js)/[^"]+' _site/*.html
-          test "$(grep -oE '/(css|js)/[^"]+' _site/index.html | grep -c "?v=${GITHUB_SHA::12}")" = 6
+          test "$(grep -oE '/(css|js)/[^"]+' _site/index.html | grep -c "?v=${GITHUB_SHA::12}")" = 8
           find _site -type f -printf '%s %P\n' | sort -k2
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

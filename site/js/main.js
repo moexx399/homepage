@@ -19,8 +19,9 @@
     };
   });
 
-  // The project list is always there. Every other view covers the stage.
-  const views = { projects: null, details: $('#details'), activity: $('#activity'), about: $('#about'), help: $('#help') };
+  // The project list is always there. The golf game uses the stage, and every other view covers it.
+  const views = { projects: null, golf: null, details: $('#details'), activity: $('#activity'), about: $('#about'), help: $('#help') };
+  const game = $('#game'), golfer = projects.findIndex(p => p.id === 'square_impact'); // the game is played in this project's scene
   const sections = { contributions: $('#contributions'), security: $('#security') };
   // These ids make the links work without JavaScript. With it, readAddress() opens
   // the views, and the browser's own jump would move the scroll position and the focus.
@@ -42,6 +43,7 @@
       p.about.hidden = p.detail.hidden = i !== selected;
     });
     if (hadFocus) project.row.focus();
+    $('#play').hidden = selected !== golfer;
     $('#count').textContent = `${selected + 1} / ${projects.length}`;
     STAGE.pick(project);
   }
@@ -49,17 +51,20 @@
   // Changes what is on screen, but not the address. `part` is a section of the view.
   function display(name, index, part = null) {
     const before = shown, view = views[name];
-    const hadFocus = views[before]?.contains(document.activeElement);
+    const hadFocus = (before === 'golf' ? game : views[before])?.contains(document.activeElement);
     if (index !== undefined) pick(index);
     shown = name;
     section = part;
     if (name !== before) {
       if (name === 'details') openedFromRow = list.contains(document.activeElement);
       for (const [key, element] of Object.entries(views)) if (element) element.hidden = key !== name;
-      const current = name === 'details' ? 'projects' : name;
+      const current = name === 'details' || name === 'golf' ? 'projects' : name;
       buttons.forEach(b => b.setAttribute('aria-current', b.dataset.view === current));
       stage.classList.toggle('covered', Boolean(view));
+      stage.classList.toggle('playing', name === 'golf');
+      game.hidden = name !== 'golf';
       STAGE.cover(Boolean(view));
+      GOLF[name === 'golf' ? 'start' : 'stop']();
     }
     const project = projects[selected];
     if (view) {
@@ -68,8 +73,12 @@
       if (name !== before || hadFocus || index === undefined) title.focus({ preventScroll: true });
       view.scrollTop = 0;
       (part ? title : stage).scrollIntoView();
+    } else if (name === 'golf') {
+      $('#ball').focus({ preventScroll: true });
+      stage.scrollIntoView();
     } else if (hadFocus) {
-      if (before !== 'details') $(`[data-view=${before}]`).focus();
+      if (before === 'golf' && selected !== golfer) project.row.focus();
+      else if (before !== 'details') $(`[data-view=${before}]`).focus();
       else if (openedFromRow) project.row.focus();
       else project.about.querySelector('.details').focus();
     }
@@ -83,6 +92,7 @@
     ['contributions', ['activity', undefined, 'contributions']],
     ['about', ['about']],
     ['help', ['help']],
+    ['golf', ['golf', golfer]],
     ['security', ['about', undefined, 'security']],
   ]);
   projects.forEach((p, i) => {
@@ -172,6 +182,7 @@
     ['details', details],
     ['projects', close],
     ['activity', () => show('activity')],
+    ['golf', () => show(...routes.get('golf'))],
     ['theme', () => setTheme()],
     ['help', () => show('help')],
   ]);
@@ -230,7 +241,8 @@
   onClick('#prev, #key-prev', previous);
   onClick('#key-details', details);
   onClick('.install, #key-copy', copyInstall);
-  onClick('.view .close', close);
+  onClick('.view .close, #exit', close);
+  onClick('#play', () => show(...routes.get('golf')));
   buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
   for (const { name } of projects) {
     const button = document.createElement('button');
@@ -271,8 +283,8 @@
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const onRow = list.contains(e.target);
-    // Arrows scroll the long views.
-    if (e.key.startsWith('Arrow') && !onRow && views[shown]) return;
+    // Arrows scroll the long views, and aim in the game.
+    if (e.key.startsWith('Arrow') && !onRow && shown !== 'projects') return;
     const actions = {
       j: next,
       ArrowDown: next,
