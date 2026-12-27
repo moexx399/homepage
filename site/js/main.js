@@ -1,8 +1,11 @@
-/* The projects and their text live in index.html. This file only adds behaviour. */
+/*
+ * Selection, views, shareable addresses, keys and the `:` command line.
+ * The projects and all text live in index.html. This file only adds behaviour.
+ */
 (() => {
   const $ = selector => document.querySelector(selector);
-  const list = $('#list'), panel = $('#panel'), input = $('#in');
-  const stillness = matchMedia('(prefers-reduced-motion: reduce)');
+  const list = $('#list'), input = $('#in'), stage = $('#stage'), zoom = $('#zoom');
+  const buttons = document.querySelectorAll('nav button');
 
   const projects = [...list.querySelectorAll('.item')].map(row => {
     const id = row.dataset.project, about = $(`[data-about="${id}"]`);
@@ -10,17 +13,23 @@
       id,
       row,
       about,
+      detail: $(`[data-detail="${id}"]`),
       name: row.firstElementChild.textContent,
-      url: row.href,
-      install: about.querySelector('code').textContent,
-      copyButton: about.querySelector('.cmd'),
       color: getComputedStyle(row).getPropertyValue('--c').trim() || '#facc15',
       scene: SCENES[id] || {},
     };
   });
-  let selected = 0;
 
-  /* ---- choosing a project ---- */
+  // The project list is always there. Every other view covers the stage.
+  const views = { projects: null, details: $('#details'), contributions: $('#contributions'), about: $('#about') };
+  const security = $('#security');
+  // These ids make the links work without JavaScript. With it, readAddress() opens
+  // the views, and the browser's own jump would move the scroll position and the focus.
+  for (const element of [views.contributions, views.about, security, ...projects.map(p => p.detail)]) element.removeAttribute('id');
+
+  let selected = 0, shown = 'projects', section = null, openedFromRow = false;
+
+  /* ---- choosing a project and a view ---- */
 
   function pick(index) {
     const hadFocus = list.contains(document.activeElement);
@@ -30,59 +39,103 @@
     projects.forEach((p, i) => {
       p.row.setAttribute('aria-selected', i === selected);
       p.row.tabIndex = i === selected ? 0 : -1;
-      p.about.hidden = i !== selected;
+      p.about.hidden = p.detail.hidden = i !== selected;
     });
     if (hadFocus) project.row.focus();
     $('#count').textContent = `${selected + 1} / ${projects.length}`;
-    if (project.scene.footage) project.scene.footage.load(footageDone);
-    caption();
-    pickedAt = performance.now();
-    dragged = 0;
-    redraw();
+    STAGE.pick(project);
   }
 
-  function caption() {
-    const { scene } = projects[selected], state = scene.footage?.state;
-    $('#cap').textContent = state === 'loading' ? 'Loading footage'
-      : state === 'failed' ? 'The footage didn’t load'
-      : scene.caption || 'Drag to play';
-  }
-
-  function footageDone() {
-    caption();
-    redraw();
-  }
-
-  function view(name) {
-    const open = name === 'contributions', wasOpen = !panel.hidden;
-    if (open === wasOpen) return;
-    const hadFocus = panel.contains(document.activeElement);
-    document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === name));
-    panel.hidden = !open;
-    $('#step').inert = open;
-    if (open) $('#panel-title').focus();
-    else if (hadFocus) $('[data-view=contributions]').focus();
-    redraw();
-  }
-
-  function show(index) {
-    view('projects');
-    pick(index);
-  }
-
-  const open = () => { location.href = projects[selected].url; };
-
-  async function copy() {
-    view('projects');
-    const { copyButton: button, install } = projects[selected];
-    clearTimeout(button.timer);
-    try {
-      await navigator.clipboard.writeText(install);
-      button.textContent = 'Copied';
-    } catch {
-      button.textContent = install; // no clipboard access: show it instead
+  // Changes what is on screen, but not the address. `part` is a section of the view.
+  function display(name, index, part = null) {
+    const before = shown, view = views[name];
+    const hadFocus = views[before]?.contains(document.activeElement);
+    if (index !== undefined) pick(index);
+    shown = name;
+    section = part;
+    if (name !== before) {
+      if (name === 'details') openedFromRow = list.contains(document.activeElement);
+      for (const [key, element] of Object.entries(views)) if (element) element.hidden = key !== name;
+      const current = name === 'details' ? 'projects' : name;
+      buttons.forEach(b => b.setAttribute('aria-current', b.dataset.view === current));
+      stage.classList.toggle('covered', Boolean(view));
+      STAGE.cover(Boolean(view));
     }
-    button.timer = setTimeout(() => { button.textContent = 'Copy install command'; }, button.textContent === install ? 8000 : 1400);
+    const project = projects[selected];
+    if (view) {
+      const title = (part ? security : name === 'details' ? project.detail : view).querySelector('h2');
+      // Stepping from the list keeps the focus there. Otherwise it goes to the view.
+      if (name !== before || hadFocus || index === undefined) title.focus({ preventScroll: true });
+      view.scrollTop = 0;
+      (part ? title : stage).scrollIntoView();
+    } else if (hadFocus) {
+      if (before !== 'details') $(`[data-view=${before}]`).focus();
+      else if (openedFromRow) project.row.focus();
+      else project.about.querySelector('.details').focus();
+    }
+  }
+
+  /* ---- shareable addresses, such as #infi9/details ---- */
+
+  // An address is only ever looked up here. It is never put into the page.
+  const routes = new Map([
+    ['contributions', ['contributions']],
+    ['about', ['about']],
+    ['security', ['about', undefined, 'security']],
+  ]);
+  projects.forEach((p, i) => {
+    routes.set(p.id, ['projects', i]);
+    routes.set(`${p.id}/details`, ['details', i]);
+  });
+
+  function address() {
+    const { id } = projects[selected];
+    return `#${{ projects: id, details: `${id}/details` }[shown] || section || shown}`;
+  }
+
+  function show(name, index, part) {
+    const moved = name !== shown;
+    display(name, index, part);
+    if (location.hash === address()) return;
+    try {
+      // Only a new view is a step for the back button, not every project.
+      history[moved ? 'pushState' : 'replaceState'](null, '', address());
+    } catch { /* Safari limits how often this may change, such as while j is held down */ }
+  }
+
+  function readAddress() {
+    if (zoom.open) zoom.close();
+    const route = routes.get(location.hash.slice(1));
+    if (route) return display(...route);
+    display('projects', 0);
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  /* ---- actions ---- */
+
+  // Rows and j/k stay in the details when those are open.
+  const step = index => show(shown === 'details' ? 'details' : 'projects', index);
+  const next = () => step(selected + 1), previous = () => step(selected - 1);
+  const details = () => show('details');
+  const close = () => show('projects');
+
+  async function copy(button, text, fallback = text) {
+    button.label ??= button.textContent;
+    clearTimeout(button.timer);
+    let copied = true;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      copied = false; // no clipboard access: show it instead
+    }
+    button.textContent = $('#said').textContent = copied ? 'Copied' : fallback;
+    button.timer = setTimeout(() => { button.textContent = button.label; }, copied ? 1400 : 8000);
+  }
+
+  function copyInstall() {
+    if (shown !== 'details') close();
+    const { about, detail } = projects[selected], open = shown === 'details', place = open ? detail : about;
+    copy(place.querySelector('.install'), place.querySelector(open ? 'pre code' : 'code').textContent, open ? 'Select the text above to copy it' : undefined);
   }
 
   function run(command) {
@@ -90,18 +143,21 @@
     if (!q) return;
     const index = projects.findIndex(p => p.id.startsWith(q) || p.name.startsWith(q));
     input.value = '';
-    if (index >= 0) show(index);
+    $('#said').textContent = '';
+    if (index >= 0) step(index);
     else if ('resume'.startsWith(q)) location.href = $('#resume').href;
     else if ('github'.startsWith(q)) location.href = $('#github').href;
-    else if ('contributions'.startsWith(q) || q === 'oss') view('contributions');
-    else if ('projects'.startsWith(q)) view('projects');
+    else if ('contributions'.startsWith(q) || q === 'oss') show('contributions');
+    else if ('about'.startsWith(q)) show('about');
+    else if ('security'.startsWith(q)) show('about', undefined, 'security');
+    else if ('details'.startsWith(q)) details();
+    else if ('projects'.startsWith(q)) close();
     else {
       input.placeholder = $('#said').textContent = `no match for "${q}"`;
       return;
     }
-    $('#said').textContent = '';
     if (document.activeElement === input) input.blur();
-    $('#stage').scrollIntoView({ block: 'nearest' }); // on phones the prompt is far below it
+    if (!views[shown]) stage.scrollIntoView({ block: 'nearest' }); // on phones the prompt is far below it
   }
 
   /* ---- mouse, touch and keys ---- */
@@ -115,192 +171,72 @@
     p.row.addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return; // open in a new tab, as with any link
       e.preventDefault();
-      show(i);
+      step(i);
     });
-    p.copyButton.title = p.install;
-    p.copyButton.addEventListener('click', copy);
+    p.row.addEventListener('dblclick', details);
+    p.about.querySelector('.install').title = p.about.querySelector('code').textContent;
+    p.detail.querySelector('.link').addEventListener('click', e => copy(e.target, `${location.origin}/#${p.id}/details`));
   });
 
-  const onClick = (selector, action) => $(selector).addEventListener('click', action);
-  const next = () => show(selected + 1), previous = () => show(selected - 1);
-  onClick('#next', next);
-  onClick('#prev', previous);
-  onClick('#key-next', next);
-  onClick('#key-prev', previous);
-  onClick('#key-open', open);
-  onClick('#key-copy', copy);
-  onClick('#panel .close', () => view('projects'));
-  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => view(b.dataset.view)));
+  const onClick = (selector, action) => document.querySelectorAll(selector).forEach(e => e.addEventListener('click', action));
+  onClick('#next, #key-next', next);
+  onClick('#prev, #key-prev', previous);
+  onClick('#key-details', details);
+  onClick('.install, #key-copy', copyInstall);
+  onClick('.view .close', close);
+  buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
   $('#prompt').addEventListener('submit', e => {
     e.preventDefault();
     run(input.value);
   });
 
+  // Enlarge an image. Without this script the link opens the image itself.
+  onClick('.shot', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const small = e.currentTarget.querySelector('img'), image = new Image();
+    const scale = small.getAttribute('width') < 600 ? 2 : 1;
+    image.src = small.currentSrc || small.src;
+    image.alt = small.alt;
+    image.width = small.getAttribute('width') * scale;
+    image.height = small.getAttribute('height') * scale;
+    zoom.querySelector('div').replaceChildren(image);
+    zoom.showModal();
+  });
+  onClick('#zoom .close', () => zoom.close());
+  zoom.addEventListener('click', e => { if (e.target === zoom) zoom.close(); });
+
   addEventListener('keydown', e => {
+    if (zoom.open) return; // the dialog handles its own keys
     if (e.target === input) {
       if (e.key === 'Escape') input.blur();
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const onRow = list.contains(e.target);
+    // Arrows scroll the long views.
+    if (e.key.startsWith('Arrow') && !onRow && ['details', 'about'].includes(shown)) return;
     const actions = {
       j: next,
       ArrowDown: next,
       k: previous,
       ArrowUp: previous,
-      c: copy,
+      c: copyInstall,
       ':': () => input.focus(),
       '/': () => input.focus(),
-      Escape: () => view('projects'),
+      Escape: close,
       // Enter keeps its normal meaning on links and buttons.
-      ...((onRow || e.target === document.body) && { Enter: open }),
-      ...(onRow && { ' ': () => {}, Home: () => show(0), End: () => show(projects.length - 1) }),
+      ...((onRow || (shown !== 'details' && !e.target.closest('a, button'))) && { Enter: details }),
+      ...(onRow && { ' ': () => {}, Home: () => step(0), End: () => step(projects.length - 1) }),
     };
     if (!Object.hasOwn(actions, e.key)) return;
     e.preventDefault();
     actions[e.key]();
   });
 
-  /* ---- the stage: draw a small picture, then print its brightness as characters ---- */
-
-  const RAMP = ' .,:;-~+=*xoahkbdpqwmZO0QLCJUYX%B8&WM#@';
-  const canvas = $('#scene'), g = canvas.getContext('2d');
-  const small = document.createElement('canvas'), o = small.getContext('2d', { willReadFrequently: true });
-  let W = 0, H = 0, cols = 0, rows = 0, cw = 1, ch = 1, font = '';
-  let mouseX = -1e4, mouseY = -1e4, dragFrom = null, dragged = 0;
-  let clock = 1.2, lastFrame = 0, pickedAt = -1e9, request = 0, onScreen = true;
-
-  function measure() {
-    const box = $('#stage').getBoundingClientRect(), scale = Math.min(devicePixelRatio || 1, 2);
-    W = box.width;
-    H = box.height;
-    canvas.width = W * scale;
-    canvas.height = H * scale;
-    g.setTransform(scale, 0, 0, scale, 0, 0);
-    const size = W < 600 ? 8 : 11;
-    font = g.font = `700 ${size}px 'JetBrains Mono',monospace`;
-    g.textBaseline = 'top';
-    ch = size * 1.08;
-    cw = g.measureText('M').width;
-    cols = small.width = Math.ceil(W / cw);
-    rows = small.height = Math.ceil(H / ch);
-    redraw();
-  }
-
-  function brightness(scene, t) {
-    const R = Math.min(W, H) * .34, stage = { W, H, cols, rows, cw, ch, R };
-    o.setTransform(1, 0, 0, 1, 0, 0);
-    o.fillStyle = '#000';
-    o.fillRect(0, 0, cols, rows);
-    o.setTransform(R / cw, 0, 0, R / ch, cols / 2, rows / 2);
-    scene.draw?.(o, t, stage);
-    const pixels = o.getImageData(0, 0, cols, rows).data, L = new Float32Array(cols * rows);
-    for (let i = 0; i < L.length; i++) L[i] = pixels[i * 4] / 255;
-    scene.shade?.(L, stage, t);
-    return L;
-  }
-
-  function shadeOf(hex, k) {
-    const n = parseInt(hex.slice(1), 16);
-    return `rgb(${[n >> 16, n >> 8 & 255, n & 255].map(v => v * k | 0)})`;
-  }
-
-  function print(L, color, now, settled) {
-    // Four passes, one per shade, so each line of text is drawn in one go.
-    const shades = [shadeOf(color, .4), shadeOf(color, .68), color, '#fffdf5'];
-    g.fillStyle = '#0c0f14';
-    g.fillRect(0, 0, W, H);
-    g.font = font;
-    for (let y = 0; y < rows; y++) {
-      const text = ['', '', '', ''];
-      for (let x = 0; x < cols; x++) {
-        let v = L[y * cols + x], char = ' ', shade = 0;
-        const dx = (x - mouseX) * cw, dy = (y - mouseY) * ch, far = Math.sqrt(dx * dx + dy * dy);
-        if (far < 130) v = Math.min(1, v + (1 - far / 130) * .42 * (.6 + .4 * Math.sin(far * .15 - now * .007)));
-        if (settled < 1 && Math.random() > settled && (v > .05 || Math.random() < .12)) {
-          char = RAMP[2 + Math.random() * (RAMP.length - 2) | 0];
-          shade = 1 + (Math.random() * 3 | 0);
-        } else if (v > .035) {
-          char = RAMP[Math.min(RAMP.length - 1, 1 + v * (RAMP.length - 1) | 0)];
-          shade = v > .78 ? 3 : v > .45 ? 2 : v > .2 ? 1 : 0;
-        }
-        for (let q = 0; q < 4; q++) text[q] += q === shade ? char : ' ';
-      }
-      text.forEach((s, q) => {
-        if (!s.trim()) return;
-        g.fillStyle = shades[q];
-        g.fillText(s, 0, y * ch);
-      });
-    }
-  }
-
-  // Asks for one frame. With motion allowed, each frame asks for the next one.
-  function redraw() {
-    if (!request && !document.hidden && onScreen && panel.hidden && cols && rows) request = requestAnimationFrame(frame);
-  }
-
-  function frame(now) {
-    request = 0;
-    const still = stillness.matches;
-    if (!still) {
-      redraw();
-      if (now - lastFrame < 30) return;
-      if (dragFrom === null) clock += Math.min(.1, (now - lastFrame) / 1000);
-    }
-    lastFrame = now;
-    const { scene, color } = projects[selected];
-    print(brightness(scene, 1000 + clock + dragged), color, now, still ? 1 : Math.min(1, (now - pickedAt) / 650));
-  }
-
-  canvas.addEventListener('pointerdown', e => {
-    if (e.button) return;
-    dragFrom = e.clientX;
-    canvas.setPointerCapture(e.pointerId);
-    canvas.classList.add('held');
-  });
-  canvas.addEventListener('pointermove', e => {
-    if (dragFrom === null) return;
-    dragged += (e.clientX - dragFrom) * .012;
-    dragFrom = e.clientX;
-    redraw();
-  });
-  for (const type of ['pointerup', 'pointercancel']) {
-    canvas.addEventListener(type, () => {
-      dragFrom = null;
-      canvas.classList.remove('held');
-    });
-  }
-  $('#stage').addEventListener('pointermove', e => {
-    if (stillness.matches) return;
-    const box = canvas.getBoundingClientRect();
-    mouseX = (e.clientX - box.left) / cw;
-    mouseY = (e.clientY - box.top) / ch;
-  });
-  $('#stage').addEventListener('pointerleave', () => { mouseX = -1e4; });
-
   /* ---- start ---- */
 
-  measure();
   pick(0);
-  new ResizeObserver(measure).observe($('#stage'));
-  new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
-    redraw();
-  }).observe($('#stage'));
-  document.fonts.load(font).then(measure, () => {});
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      cancelAnimationFrame(request);
-      request = 0;
-    } else redraw();
-  });
-  stillness.addEventListener('change', redraw);
-
-  // Fetch the footage last, and only on request when the visitor saves data.
-  function prefetch() {
-    if (navigator.connection?.saveData) return;
-    projects.forEach(p => p.scene.footage?.load(footageDone));
-  }
-  if (document.readyState === 'complete') prefetch();
-  else addEventListener('load', prefetch);
+  readAddress();
+  addEventListener('hashchange', readAddress);
 })();
