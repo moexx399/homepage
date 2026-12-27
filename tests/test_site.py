@@ -22,8 +22,8 @@ class Tags(HTMLParser):
 class Site(unittest.TestCase):
     def test_everything_the_pages_load_is_a_local_file(self):
         for page in PAGES:
-            loaded = [a.get("src") or a.get("href") for tag, a in Tags(page).tags
-                      if "src" in a or (tag == "link" and a["rel"] != "canonical")]
+            loaded = [a.get("src") or a.get("srcset") or a.get("href") for tag, a in Tags(page).tags
+                      if "src" in a or "srcset" in a or (tag == "link" and a["rel"] != "canonical")]
             self.assertTrue(loaded)
             for address in loaded:
                 with self.subTest(page=page, address=address):
@@ -59,6 +59,39 @@ class Site(unittest.TestCase):
                 self.assertEqual(page.count(f'data-about="{project}"'), 1)
                 self.assertRegex(css, rf'\[data-project="{re.escape(project)}"\]\{{--c:#[0-9a-f]{{6}}\}}')
                 self.assertRegex(scenes, rf"(?m)^    '?{re.escape(project)}'?: \{{")
+
+    def test_every_project_has_details(self):
+        page = (SITE / "index.html").read_text(encoding="utf-8")
+        for project in re.findall(r'data-project="([^"]+)"', page):
+            with self.subTest(project):
+                self.assertEqual(page.count(f'href="#{project}/details"'), 1)
+                blocks = re.findall(rf'<article data-detail="{re.escape(project)}" id="{re.escape(project)}/details">(.*?)</article>', page, re.S)
+                self.assertEqual(len(blocks), 1)
+                block = blocks[0]
+                self.assertIn(f'href="https://github.com/moexx399/{project}"', block)
+                self.assertIn('<h2 tabindex="-1">', block)
+                self.assertTrue(3 <= block.count("<li>") <= 5)
+                self.assertTrue("<img" in block or 'class="example"' in block)
+                self.assertIn("<pre><code>", block)
+                self.assertEqual(block.count('class="cmd link"'), 1)
+                self.assertEqual(block.count('class="cmd install"'), 1)
+
+    def test_images_wait_until_they_are_shown(self):
+        images = [a for tag, a in Tags("index.html").tags if tag == "img"]
+        self.assertTrue(images)
+        for image in images:
+            with self.subTest(image["src"]):
+                self.assertEqual(image.get("loading"), "lazy")
+                self.assertTrue(image.get("alt") and image.get("width") and image.get("height"))
+
+    def test_links_inside_the_page_lead_somewhere(self):
+        tags = Tags("index.html").tags
+        ids = [a["id"] for _, a in tags if "id" in a]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertLessEqual({"about", "security", "contributions"}, set(ids))
+        for tag, attrs in tags:
+            if tag == "a" and attrs["href"].startswith("#"):
+                self.assertIn(attrs["href"][1:], ids)
 
     def test_preview_image(self):
         header = (SITE / "images/preview.png").read_bytes()[:24]

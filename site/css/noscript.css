@@ -1,7 +1,7 @@
 /* Only loaded when JavaScript is off: show everything, hide what needs a script. */
 body{display:block!important;height:auto!important;overflow:auto!important}
 main{display:block!important}
-nav button,.cmd,.close,#scene,#cap,#step,footer{display:none!important}
+nav button,button.cmd,.close,.shot span,#scene,#cap,#step,footer{display:none!important}
 #left{border:0;overflow:visible}
 #list:not([role]) .item:first-child:not(:hover){background:none}
 #list:not([role]) .item:first-child{color:inherit;font-weight:400}
@@ -9,4 +9,5 @@ nav button,.cmd,.close,#scene,#cap,#step,footer{display:none!important}
 #desc:not(.ready) article,#desc:not(.ready) article~article{display:block;margin-bottom:36px}
 #desc code{display:flex;align-items:center;min-height:48px;overflow-wrap:anywhere;color:var(--dim)}
 #stage{height:auto!important;border-top:1px solid var(--line)}
-#panel[hidden]{display:block!important;position:static}
+.view[hidden]{display:block!important;position:static;border-bottom:1px solid var(--line)}
+#details article{margin-bottom:64px}

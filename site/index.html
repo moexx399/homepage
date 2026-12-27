@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="/css/site.css">
   <noscript><link rel="stylesheet" href="/css/noscript.css"></noscript>
   <script defer src="/js/scenes.js"></script>
+  <script defer src="/js/stage.js"></script>
   <script defer src="/js/main.js"></script>
 </head>
 <body>
@@ -36,6 +37,7 @@
     <nav aria-label="Site">
       <button type="button" data-view="projects" aria-current="true">Projects</button>
       <button type="button" data-view="contributions">Contributions</button>
+      <button type="button" data-view="about">About</button>
       <a id="resume" href="https://resume.brandon-moe.com">Resume ↗</a>
       <a id="github" href="https://github.com/moexx399/">GitHub ↗</a>
     </nav>
@@ -88,7 +90,8 @@
           <p>Fast context switching for HashiCorp Vault, like kubectx for Kubernetes. Each context remembers its address, namespace, TLS settings and auth method. It logs in for you and caches the token, so switching back is instant.</p>
           <div class="acts">
             <a class="open" href="https://github.com/moexx399/vaultctx">View project ↗</a>
-            <button type="button" class="cmd">Copy install command</button>
+            <a class="cmd details" href="#vaultctx/details">Details</a>
+            <button type="button" class="cmd install">Copy install command</button>
             <code>brew install --cask moexx399/tap/vaultctx</code>
           </div>
         </article>
@@ -97,7 +100,8 @@
           <p>GitHub Actions and commit check status for your repos, in the terminal. A keyboard TUI, a one-shot CLI summary and a tmux badge that never blocks the status bar.</p>
           <div class="acts">
             <a class="open" href="https://github.com/moexx399/ghstat">View project ↗</a>
-            <button type="button" class="cmd">Copy install command</button>
+            <a class="cmd details" href="#ghstat/details">Details</a>
+            <button type="button" class="cmd install">Copy install command</button>
             <code>brew install --cask moexx399/tap/ghstat</code>
           </div>
         </article>
@@ -106,7 +110,8 @@
           <p>Instant high-speed replays from the Square Omni launch monitor’s own cameras. Pulls the frames around impact out of the camera board over USB and plays them back in slow motion, on the desktop or as an OBS overlay.</p>
           <div class="acts">
             <a class="open" href="https://github.com/moexx399/square_impact">View project ↗</a>
-            <button type="button" class="cmd">Copy install command</button>
+            <a class="cmd details" href="#square_impact/details">Details</a>
+            <button type="button" class="cmd install">Copy install command</button>
             <code>brew install moexx399/tap/square_impact</code>
           </div>
         </article>
@@ -115,7 +120,8 @@
           <p>A Go client for the Pureplay golf Accessory API. Follows a round over WebSocket and, when the player allows it, changes aim and club.</p>
           <div class="acts">
             <a class="open" href="https://github.com/moexx399/pureplay-accessory-go">View project ↗</a>
-            <button type="button" class="cmd">Copy install command</button>
+            <a class="cmd details" href="#pureplay-accessory-go/details">Details</a>
+            <button type="button" class="cmd install">Copy install command</button>
             <code>go get github.com/moexx399/pureplay-accessory-go</code>
           </div>
         </article>
@@ -124,7 +130,8 @@
           <p>A k9s-style terminal UI for Infisical. Browse secrets, certificates and privileged access without leaving the terminal. Values stay hidden until you ask for one.</p>
           <div class="acts">
             <a class="open" href="https://github.com/moexx399/infi9">View project ↗</a>
-            <button type="button" class="cmd">Copy install command</button>
+            <a class="cmd details" href="#infi9/details">Details</a>
+            <button type="button" class="cmd install">Copy install command</button>
             <code>brew install --cask moexx399/tap/infi9</code>
           </div>
         </article>
@@ -133,7 +140,8 @@
           <p>A terminal UI for HashiCorp Vault admins. See what a user can do, find the identity behind a component, and check replication across every cluster. Read-only.</p>
           <div class="acts">
             <a class="open" href="https://github.com/moexx399/vaultui">View project ↗</a>
-            <button type="button" class="cmd">Copy install command</button>
+            <a class="cmd details" href="#vaultui/details">Details</a>
+            <button type="button" class="cmd install">Copy install command</button>
             <code>brew install --cask moexx399/tap/vaultui</code>
           </div>
         </article>
@@ -147,9 +155,9 @@
         <span id="count"></span>
         <button type="button" id="next" aria-label="Next project">→</button>
       </div>
-      <section id="panel" aria-labelledby="panel-title" hidden>
+      <section class="view" id="contributions" aria-labelledby="contributions-title" hidden>
         <button type="button" class="close">Close ✕</button>
-        <h2 id="panel-title" tabindex="-1">Contributions to other projects</h2>
+        <h2 id="contributions-title" tabindex="-1">Contributions to other projects</h2>
         <ul>
           <li>
             <a href="https://github.com/hatchet-dev/hatchet-charts/pull/26"><strong>Hatchet</strong></a>
@@ -173,15 +181,257 @@
           </li>
         </ul>
       </section>
+      <section class="view" id="about" aria-label="About" hidden>
+        <button type="button" class="close">Close ✕</button>
+        <h2 tabindex="-1">About</h2>
+        <p>I’m an application security engineer in Minnesota. I manage HashiCorp Vault, a system that keeps passwords and keys safe, at C.H. Robinson. Before that I was technical owner of Vault at U.S. Bank, supporting more than 10,000 users.</p>
+        <p>I also build open source tools, mostly for the terminal and sometimes for golf. As a volunteer with FIRST, I help student robotics teams with their control systems and help keep the competition field running.</p>
+        <div class="acts">
+          <a class="open" href="mailto:brandon@brandon-moe.com">Email me</a>
+          <a class="cmd" href="https://www.linkedin.com/in/brandonamoe/">LinkedIn ↗</a>
+          <a class="cmd" href="https://resume.brandon-moe.com">Resume ↗</a>
+        </div>
+        <h3>Certifications</h3>
+        <ul>
+          <li><a href="https://www.credly.com/badges/763729df-3a57-40db-884c-fa88cf6c8c52">HashiCorp Certified: Vault Operations Advanced</a></li>
+          <li><a href="https://www.credly.com/badges/63e6036b-fb3a-4fb6-87ba-49fb9d847c5b">HashiCorp Certified: Vault Associate (003)</a></li>
+        </ul>
+        <section id="security" aria-labelledby="security-title">
+          <h2 id="security-title" tabindex="-1">How I secure these projects</h2>
+          <p>Each point links to the file that shows it.</p>
+          <ul>
+            <li><strong>Outside build steps are pinned.</strong> Every GitHub Action used by this site and the six projects is fixed to one exact commit, so a changed version can’t slip in unnoticed. <span>See <a href="https://github.com/moexx399/homepage/tree/main/.github/workflows">this site</a>, <a href="https://github.com/moexx399/infi9/tree/main/.github/workflows">infi9</a>, <a href="https://github.com/moexx399/square_impact/tree/main/.github/workflows">square_impact</a>, <a href="https://github.com/moexx399/ghstat/tree/main/.github/workflows">ghstat</a>, <a href="https://github.com/moexx399/vaultui/tree/main/.github/workflows">vaultui</a>, <a href="https://github.com/moexx399/vaultctx/tree/main/.github/workflows">vaultctx</a>, <a href="https://github.com/moexx399/pureplay-accessory-go/tree/main/.github/workflows">pureplay-accessory-go</a>.</span></li>
+            <li><strong>Tests can read, not write.</strong> GitHub gives each automatic job a temporary key. In the workflows that test this site and the six projects, that key can read the code but not change it. <span>See <a href="https://github.com/moexx399/homepage/blob/main/.github/workflows/pages.yml">this site</a>, <a href="https://github.com/moexx399/infi9/blob/main/.github/workflows/ci.yml">infi9</a>, <a href="https://github.com/moexx399/square_impact/blob/main/.github/workflows/ci.yml">square_impact</a>, <a href="https://github.com/moexx399/ghstat/blob/main/.github/workflows/ci.yml">ghstat</a>, <a href="https://github.com/moexx399/vaultui/blob/main/.github/workflows/ci.yml">vaultui</a>, <a href="https://github.com/moexx399/vaultctx/blob/main/.github/workflows/ci.yml">vaultctx</a>, <a href="https://github.com/moexx399/pureplay-accessory-go/blob/main/.github/workflows/ci.yml">pureplay-accessory-go</a>.</span></li>
+            <li><strong>Downloads carry proof of origin.</strong> The current releases of these five tools come with a signed record of the workflow that built them, which anyone can check. <span>See <a href="https://github.com/moexx399/infi9/blob/main/.github/workflows/release.yml">infi9</a>, <a href="https://github.com/moexx399/square_impact/blob/main/.github/workflows/build-exe.yml">square_impact</a>, <a href="https://github.com/moexx399/ghstat/blob/main/.github/workflows/release.yml">ghstat</a>, <a href="https://github.com/moexx399/vaultui/blob/main/.github/workflows/release.yml">vaultui</a>, <a href="https://github.com/moexx399/vaultctx/blob/main/.github/workflows/release.yml">vaultctx</a>.</span></li>
+            <li><strong>Known vulnerabilities are looked for.</strong> Every change to the five Go projects is checked with govulncheck, which compares the code they use with Go’s list of known vulnerabilities. <span>See <a href="https://github.com/moexx399/infi9/blob/main/.github/workflows/ci.yml">infi9</a>, <a href="https://github.com/moexx399/ghstat/blob/main/.github/workflows/ci.yml">ghstat</a>, <a href="https://github.com/moexx399/vaultui/blob/main/.github/workflows/ci.yml">vaultui</a>, <a href="https://github.com/moexx399/vaultctx/blob/main/.github/workflows/ci.yml">vaultctx</a>, <a href="https://github.com/moexx399/pureplay-accessory-go/blob/main/.github/workflows/ci.yml">pureplay-accessory-go</a>.</span></li>
+            <li><strong>This page may only load its own files.</strong> Its Content Security Policy tells your browser to refuse scripts, styles, images and fonts from anywhere else. <span>See <a href="https://github.com/moexx399/homepage/blob/main/site/index.html">the policy, near the top of the page’s source</a>.</span></li>
+            <li><strong>No tracking.</strong> This site has no analytics and asks nothing of other companies’ servers while you read it. A test fails if a page starts loading something from elsewhere. <span>See <a href="https://github.com/moexx399/homepage/blob/main/tests/test_site.py">the test</a>.</span></li>
+          </ul>
+        </section>
+      </section>
+      <section class="view" id="details" aria-label="Project details" hidden>
+        <button type="button" class="close">Close ✕</button>
+        <article data-detail="vaultctx" id="vaultctx/details">
+          <h2 tabindex="-1">vaultctx</h2>
+          <p class="lead">Jump between secret stores with one command.</p>
+          <ul>
+            <li>Switches the address, namespace, TLS settings and login of HashiCorp Vault together, for the <code>vault</code> command, Terraform and anything else that reads the same settings.</li>
+            <li>Logs in for you, with a token, a password, single sign-on, Azure, AWS and more, and remembers each login until it expires.</li>
+            <li>Every terminal window keeps its own place, and <code>vaultctx -</code> goes back to the previous one.</li>
+            <li>Clears the old settings when you switch, so nothing leaks from one server to the next.</li>
+            <li><code>vaultctx exec</code> runs a single command somewhere else without switching.</li>
+          </ul>
+          <div class="acts">
+            <a class="open" href="https://github.com/moexx399/vaultctx">View project ↗</a>
+            <button type="button" class="cmd link">Copy link</button>
+          </div>
+          <h3>What it looks like</h3>
+          <div class="shots">
+            <figure>
+              <a class="shot" href="/images/vaultctx-switch.webp"><img src="/images/vaultctx-switch.webp" width="784" height="398" loading="lazy" alt="A terminal session: vaultctx lists dev, staging and prod, logs in to dev and then prod, and vaultctx - goes back to dev without asking for a password"><span>Enlarge</span></a>
+              <figcaption>Switching between servers. Going back needs no new login.</figcaption>
+            </figure>
+            <figure>
+              <a class="shot" href="/images/vaultctx-status.webp"><img src="/images/vaultctx-status.webp" width="784" height="262" loading="lazy" alt="vaultctx status shows the address, login method and policies for prod and that its token expires in 7 hours 59 minutes. vaultctx exec then runs one command against prod while dev stays the current context"><span>Enlarge</span></a>
+              <figcaption>Checking a login, then running one command against another server.</figcaption>
+            </figure>
+          </div>
+          <h3>Install</h3>
+          <p>With Homebrew:</p>
+          <pre><code>brew tap moexx399/tap
+brew trust --cask moexx399/tap/vaultctx
+brew install --cask vaultctx</code></pre>
+          <p>On Windows, with Scoop:</p>
+          <pre><code>scoop bucket add moexx399 https://github.com/moexx399/scoop-bucket
+scoop install moexx399/vaultctx</code></pre>
+          <button type="button" class="cmd install">Copy install command</button>
+        </article>
+        <article data-detail="ghstat" id="ghstat/details">
+          <h2 tabindex="-1">ghstat</h2>
+          <p class="lead">See at a glance whether your code is passing its checks.</p>
+          <ul>
+            <li>Shows the latest GitHub Actions run of every workflow, and the checks on the newest commit, for all the repositories you list.</li>
+            <li>Refreshes itself, filters down to what needs attention, and opens any check in the browser.</li>
+            <li>Puts a small badge in the tmux status bar without ever slowing it down.</li>
+            <li><code>ghstat wrapped</code> sums up your year on GitHub.</li>
+            <li>Works with GitHub Enterprise Server too.</li>
+          </ul>
+          <div class="acts">
+            <a class="open" href="https://github.com/moexx399/ghstat">View project ↗</a>
+            <button type="button" class="cmd link">Copy link</button>
+          </div>
+          <h3>What it looks like</h3>
+          <div class="shots">
+            <figure>
+              <a class="shot" href="/images/ghstat-overview.webp"><img src="/images/ghstat-overview.webp" width="910" height="398" loading="lazy" alt="ghstat lists five repositories. web-shop has two failed checks, mobile-app has two running, and the others pass. Below it are the six checks of web-shop"><span>Enlarge</span></a>
+              <figcaption>Five repositories at once, with the checks of the selected one below.</figcaption>
+            </figure>
+            <figure>
+              <a class="shot" href="/images/ghstat-log.webp"><img src="/images/ghstat-log.webp" width="910" height="398" loading="lazy" alt="ghstat shows the log of a failed build: two TypeScript errors, and the step that failed"><span>Enlarge</span></a>
+              <figcaption>The log of a failed build, without opening a browser.</figcaption>
+            </figure>
+          </div>
+          <h3>Install</h3>
+          <p>With Homebrew:</p>
+          <pre><code>brew tap moexx399/tap
+brew trust --cask moexx399/tap/ghstat
+brew install --cask ghstat</code></pre>
+          <p>On Windows, with Scoop:</p>
+          <pre><code>scoop bucket add moexx399 https://github.com/moexx399/scoop-bucket
+scoop install moexx399/ghstat</code></pre>
+          <button type="button" class="cmd install">Copy install command</button>
+        </article>
+        <article data-detail="square_impact" id="square_impact/details">
+          <h2 tabindex="-1">square_impact</h2>
+          <p class="lead">Watch the exact moment the club hits the ball, in slow motion.</p>
+          <ul>
+            <li>The Square Omni launch monitor films every shot at about 500 frames per second but never shows you the footage. This tool does.</li>
+            <li>The replay appears a few seconds after each shot, in a desktop viewer or as an overlay for a video stream.</li>
+            <li>It reads the frames from the camera board over USB and never writes anything to the device.</li>
+            <li>Unofficial, and not made or endorsed by Square. Tested on Windows with putts and chips. The macOS and Linux versions haven’t been tried with a real Omni yet.</li>
+          </ul>
+          <div class="acts">
+            <a class="open" href="https://github.com/moexx399/square_impact">View project ↗</a>
+            <button type="button" class="cmd link">Copy link</button>
+          </div>
+          <h3>What it looks like</h3>
+          <div class="shots">
+            <figure>
+              <a class="shot" href="/images/square-impact-replay.webp"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/images/square-impact-strike.webp"><img src="/images/square-impact-replay.webp" width="320" height="384" loading="lazy" alt="Black and white slow-motion replay of a golf shot seen from the side: the club comes in, strikes the ball, and the ball flies off"></picture><span>Enlarge</span></a>
+              <figcaption>A real pitch shot: 74 milliseconds, slowed down and paused at contact.</figcaption>
+            </figure>
+          </div>
+          <h3>Install</h3>
+          <p>With Homebrew:</p>
+          <pre><code>brew install moexx399/tap/square_impact</code></pre>
+          <p>On Windows, with Scoop:</p>
+          <pre><code>scoop bucket add moexx399 https://github.com/moexx399/scoop-bucket
+scoop install moexx399/square_impact</code></pre>
+          <button type="button" class="cmd install">Copy install command</button>
+        </article>
+        <article data-detail="pureplay-accessory-go" id="pureplay-accessory-go/details">
+          <h2 tabindex="-1">pureplay-accessory-go</h2>
+          <p class="lead">Lets other apps follow and control a round of simulator golf.</p>
+          <ul>
+            <li>A building block for programmers: it connects a Go program to the Pureplay golf Accessory API.</li>
+            <li>Follows the round live: the course, the hole, the players, the ball and the last shot.</li>
+            <li>Changes the aim and the club, but only when the player allows it. There is no command to play a shot, by design.</li>
+            <li>Reconnects by itself, and catches up when it missed something.</li>
+          </ul>
+          <div class="acts">
+            <a class="open" href="https://github.com/moexx399/pureplay-accessory-go">View project ↗</a>
+            <button type="button" class="cmd link">Copy link</button>
+          </div>
+          <h3>Example</h3>
+          <p>It prints how far each shot carried, then picks a club and turns the aim.</p>
+          <pre class="example" tabindex="0" aria-label="Go example"><code>c := accessory.New(accessory.Config{
+    ClientName: "My Overlay", // shown in Pureplay's approval prompt
+    Tokens:     accessory.FileTokenStore("pairing-token.json"),
+    Logf:       log.Printf,
+})
+c.OnEvent(func(e accessory.Event) {
+    if e.Name == "shot.completed" {
+        var shot accessory.ShotCompleted
+        json.Unmarshal(e.Data, &amp;shot)
+        fmt.Printf("carry %.0f yd\n", *shot.CarryM/accessory.MetresPerYard)
+    }
+})
+go c.Run(ctx)
+
+c.ClubByName(ctx, "52°") // commands need the player to allow control
+c.AimRotate(ctx, 2)      // 2° right</code></pre>
+          <h3>Install</h3>
+          <pre><code>go get github.com/moexx399/pureplay-accessory-go</code></pre>
+          <button type="button" class="cmd install">Copy install command</button>
+        </article>
+        <article data-detail="infi9" id="infi9/details">
+          <h2 tabindex="-1">infi9</h2>
+          <p class="lead">Look through your team’s secrets with the values hidden until you ask.</p>
+          <ul>
+            <li>Browse the passwords, keys and certificates a team keeps in Infisical, on its cloud service or your own server.</li>
+            <li>Values stay hidden. One is fetched only when you reveal, copy, compare or export it.</li>
+            <li>Find a key everywhere, compare a folder between environments, and see what expires soon.</li>
+            <li>It never creates, edits or deletes secrets. The only things it can change are reviews, approving or rejecting a request, and those ask first and can be switched off.</li>
+            <li>Try it without a server: <code>infi9 --demo</code>.</li>
+          </ul>
+          <div class="acts">
+            <a class="open" href="https://github.com/moexx399/infi9">View project ↗</a>
+            <button type="button" class="cmd link">Copy link</button>
+          </div>
+          <h3>What it looks like</h3>
+          <div class="shots">
+            <figure>
+              <a class="shot" href="/images/infi9-secrets.webp"><img src="/images/infi9-secrets.webp" width="1364" height="720" loading="lazy" alt="infi9 lists nine folders and secrets of a demo project, such as DATABASE_URL, with every value shown as dots"><span>Enlarge</span></a>
+              <figcaption>A folder of secrets. The values are dots until you ask for one.</figcaption>
+            </figure>
+            <figure>
+              <a class="shot" href="/images/infi9-compare.webp"><img src="/images/infi9-compare.webp" width="1364" height="720" loading="lazy" alt="infi9 compares one key between environments: dev and staging have different values and prod has none"><span>Enlarge</span></a>
+              <figcaption>One key in every environment. Here it is missing in prod.</figcaption>
+            </figure>
+            <figure>
+              <a class="shot" href="/images/infi9-certificates.webp"><img src="/images/infi9-certificates.webp" width="1364" height="720" loading="lazy" alt="infi9 lists seven certificates sorted by expiry. The expired and revoked ones are red and those about to expire are orange"><span>Enlarge</span></a>
+              <figcaption>Certificates, with the ones that need attention in red and orange.</figcaption>
+            </figure>
+          </div>
+          <h3>Install</h3>
+          <p>With Homebrew:</p>
+          <pre><code>brew tap moexx399/tap
+brew trust --cask moexx399/tap/infi9
+brew install --cask infi9</code></pre>
+          <p>On Windows, with Scoop:</p>
+          <pre><code>scoop bucket add moexx399 https://github.com/moexx399/scoop-bucket
+scoop install moexx399/infi9</code></pre>
+          <button type="button" class="cmd install">Copy install command</button>
+        </article>
+        <article data-detail="vaultui" id="vaultui/details">
+          <h2 tabindex="-1">vaultui</h2>
+          <p class="lead">See who has access to what in a company’s secret store.</p>
+          <ul>
+            <li>Type an email address and see that person’s groups in HashiCorp Vault, and every path their group policies mention.</li>
+            <li>Checks replication, server health and certificates across all your Vault clusters on one screen.</li>
+            <li>Finds the identity behind a component by its name and metadata.</li>
+            <li>Read-only: it lists and reads, and never writes to Vault.</li>
+            <li>Uses the logins you already have in vaultctx.</li>
+          </ul>
+          <div class="acts">
+            <a class="open" href="https://github.com/moexx399/vaultui">View project ↗</a>
+            <button type="button" class="cmd link">Copy link</button>
+          </div>
+          <h3>What it looks like</h3>
+          <div class="shots">
+            <figure>
+              <a class="shot" href="/images/vaultui-policies.webp"><img src="/images/vaultui-policies.webp" width="892" height="652" loading="lazy" alt="vaultui shows the user jane.doe, her two groups and the seven paths their policies mention, with the rule for the selected path"><span>Enlarge</span></a>
+              <figcaption>What one person’s groups allow. It says plainly that this is what the policies declare, not guaranteed access.</figcaption>
+            </figure>
+            <figure>
+              <a class="shot" href="/images/vaultui-replication.webp"><img src="/images/vaultui-replication.webp" width="1090" height="515" loading="lazy" alt="vaultui shows three demo Vault clusters. Two are healthy, and the copy in Europe has a warning because it is 262 changes behind"><span>Enlarge</span></a>
+              <figcaption>Replication between three clusters, with a warning for the one falling behind.</figcaption>
+            </figure>
+          </div>
+          <h3>Install</h3>
+          <p>With Homebrew:</p>
+          <pre><code>brew tap moexx399/tap
+brew trust --cask moexx399/tap/vaultui
+brew install --cask vaultui</code></pre>
+          <p>On Windows, with Scoop:</p>
+          <pre><code>scoop bucket add moexx399 https://github.com/moexx399/scoop-bucket
+scoop install moexx399/vaultui</code></pre>
+          <button type="button" class="cmd install">Copy install command</button>
+        </article>
+      </section>
     </section>
   </main>
+  <dialog id="zoom" aria-label="Enlarged image">
+    <button type="button" class="close">Close ✕</button>
+    <div tabindex="0"></div>
+  </dialog>
   <footer>
     <form id="prompt">
       <label for="in" aria-hidden="true">:</label>
       <input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type resume or a project name" aria-label="Command: type resume or a project name">
       <span id="said" class="vh" role="status"></span>
     </form>
-    <span class="keys"><button type="button" id="key-next"><kbd>j</kbd> next</button><button type="button" id="key-prev"><kbd>k</kbd> previous</button><button type="button" id="key-open"><kbd>enter</kbd> open</button><button type="button" id="key-copy"><kbd>c</kbd> copy</button></span>
+    <span class="keys"><button type="button" id="key-next"><kbd>j</kbd> next</button><button type="button" id="key-prev"><kbd>k</kbd> previous</button><button type="button" id="key-details"><kbd>enter</kbd> details</button><button type="button" id="key-copy"><kbd>c</kbd> copy</button></span>
   </footer>
 </body>
 </html>

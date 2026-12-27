@@ -9,7 +9,8 @@ A single page that lists my open source projects next to a scene drawn in termin
 | `site/` | Everything that gets published, and nothing else |
 | `site/index.html` | All the text, links and numbers. The page works without JavaScript |
 | `site/js/scenes.js` | One scene per project |
-| `site/js/main.js` | Selection, keys, the `:` command line, and printing scenes as characters |
+| `site/js/stage.js` | Prints the scenes as characters |
+| `site/js/main.js` | Selection, views, shareable links, keys and the `:` command line |
 | `scripts/update_numbers.py` | Refreshes the numbers when the site is published |
 
 ## Run it locally
@@ -22,15 +23,37 @@ Then open <http://localhost:8000>. Opening the file directly doesn't work, becau
 
 Run the tests with `python3 -m unittest discover -s tests`. They need nothing but Python.
 
+## Keys and links
+
+| Key | What it does |
+| --- | --- |
+| `j` / `k`, arrows | Next or previous project. In the details and About, the arrows scroll |
+| `enter`, double click | Open the project's details. "View project" goes to GitHub |
+| `esc` | Close a view |
+| `c` | Copy the install command |
+| `:` or `/` | Type a project name, `details`, `contributions`, `about`, `security`, `resume` or `github` |
+
+Everything has an address to share: `#infi9` selects a project, `#infi9/details` opens its details, and `#contributions`, `#about` and `#security` open those. The address follows the screen. Opening or closing a view is a step for the back button, moving between projects is not. An unknown address shows the normal page.
+
 ## Add a project
 
 1. In `site/index.html`, copy a row in `#list` and an `<article>` in `#desc`. Give both the same name in `data-project` and `data-about`. The row links to the repository on GitHub.
 2. In `site/css/site.css`, add its colour next to the others.
 3. In `site/js/scenes.js`, add a scene under the same name. Every project needs one. A scene paints a small greyscale picture, and the page turns its brightness into characters. The comment at the top of the file explains the coordinates.
 
-The repository must be public and have a release named like `v1.2.3`. Check that the left side still fits without a scrollbar at 1280x680. The tests fail if a description, colour or scene is missing.
+4. In `#details`, copy an `<article>`: `data-detail` is the project's name and `id` is the name plus `/details`. In the `#desc` article, point the Details link to it. Give it three to five points, the install steps, and images or a code example.
 
-To add a contribution, copy an `<li>` in `#panel` and link the pull request.
+The repository must be public and have a release named like `v1.2.3`. Check that the left side still fits without a scrollbar at 1280x680. The tests fail if a description, colour, scene or details are missing.
+
+To add a contribution, copy an `<li>` in `#contributions` and link the pull request.
+
+## Images in the details
+
+They are real output of the real programs, with made-up data. Never show a real server, token, private repository or person. They load only when the details open, so keep `loading="lazy"`, the size and the alt text.
+
+- infi9: the screenshots in its repository's `docs/`.
+- ghstat, vaultctx and vaultui: the released programs, run against a fake local server that uses names like `acme` and `example.com`.
+- square_impact: `docs/demo.gif` from its repository, which is stretched four times sideways, scaled back to its true shape. Visitors who prefer reduced motion get a still.
 
 ## How the numbers update
 
