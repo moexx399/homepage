@@ -102,6 +102,7 @@ const STAGE = (() => {
 
   function frame(now) {
     request = 0;
+    if (!cols || !rows) return; // the stage has lost its size since; measure() asks again
     const still = stillness.matches;
     if (!still || game?.busy()) redraw();
     if (!still) {
