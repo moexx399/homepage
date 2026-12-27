@@ -10,5 +10,5 @@ nav button,button.cmd,.close,.shot span,#scene,#cap,#play,#game,#step,footer{dis
 #desc code{display:flex;align-items:center;min-height:48px;overflow-wrap:anywhere;color:var(--dim)}
 #stage{height:auto!important;border-top:1px solid var(--line)}
 .view[hidden]{display:block!important;position:static;border-bottom:1px solid var(--line)}
-.view.help{display:none!important}
+.view.help,.view.demo{display:none!important}
 [data-detail]{margin-bottom:64px}

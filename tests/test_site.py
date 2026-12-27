@@ -135,6 +135,17 @@ class Site(unittest.TestCase):
                 self.assertEqual(block.count('class="cmd link"'), 1)
                 self.assertEqual(block.count('class="cmd install"'), 1)
 
+    def test_the_demo_is_only_loaded_when_it_is_opened(self):
+        tags = Tags("index.html").tags
+        demo = [a for _, a in tags if "data-script" in a]
+        self.assertEqual(len(demo), 1)
+        for address in demo[0]["data-script"], demo[0]["data-style"]:
+            self.assertTrue((SITE / address[1:]).is_file())
+            self.assertRegex(address, r"^/(css|js)/[^\"?]+$")  # the workflow adds the commit to these
+            self.assertNotIn(address, [a.get("src") or a.get("href") for _, a in tags])
+        script = (SITE / "js/demo.js").read_text(encoding="utf-8")
+        self.assertNotRegex(script, r"fetch\(|XMLHttpRequest|WebSocket|sendBeacon|[lL]ocalStorage|sessionStorage|document\.cookie|insertAdjacentHTML|outerHTML")
+
     def test_images_wait_until_they_are_shown(self):
         images = [a for tag, a in Tags("index.html").tags if tag == "img"]
         self.assertTrue(images)

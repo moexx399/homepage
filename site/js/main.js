@@ -20,14 +20,16 @@
   });
 
   // The project list is always there. The golf game uses the stage, and every other view covers it.
-  const views = { projects: null, golf: null, details: $('#details'), activity: $('#activity'), about: $('#about'), help: $('#help') };
+  const views = { projects: null, golf: null, details: $('#details'), demo: $('#demo'), activity: $('#activity'), about: $('#about'), help: $('#help') };
   const game = $('#game'), golfer = projects.findIndex(p => p.id === 'square_impact'); // the game is played in this project's scene
+  const infi9 = projects.findIndex(p => p.id === 'infi9'); // the demo imitates this project
   const sections = { contributions: $('#contributions'), security: $('#security') };
   // These ids make the links work without JavaScript. With it, readAddress() opens
   // the views, and the browser's own jump would move the scroll position and the focus.
-  for (const element of [views.activity, views.about, views.help, ...Object.values(sections), ...projects.map(p => p.detail)]) element.removeAttribute('id');
+  for (const element of [views.activity, views.about, views.help, views.demo, ...Object.values(sections), ...projects.map(p => p.detail)]) element.removeAttribute('id');
 
   let selected = 0, shown = 'projects', section = null, openedFromRow = false;
+  let demo = null, demoLoading = null, demoFromDetails = false;
 
   /* ---- choosing a project and a view ---- */
 
@@ -57,14 +59,17 @@
     section = part;
     if (name !== before) {
       if (name === 'details') openedFromRow = list.contains(document.activeElement);
+      if (name === 'demo') demoFromDetails = before === 'details';
       for (const [key, element] of Object.entries(views)) if (element) element.hidden = key !== name;
-      const current = name === 'details' || name === 'golf' ? 'projects' : name;
+      const current = ['details', 'golf', 'demo'].includes(name) ? 'projects' : name;
       buttons.forEach(b => b.setAttribute('aria-current', b.dataset.view === current));
       stage.classList.toggle('covered', Boolean(view));
       stage.classList.toggle('playing', name === 'golf');
       game.hidden = name !== 'golf';
       STAGE.cover(Boolean(view));
       GOLF[name === 'golf' ? 'start' : 'stop']();
+      demo?.stop(); // it always starts over, with every value hidden
+      $('.keys').hidden = name === 'demo'; // the demo has its own keys
     }
     const project = projects[selected];
     if (view) {
@@ -73,14 +78,45 @@
       if (name !== before || hadFocus || index === undefined) title.focus({ preventScroll: true });
       view.scrollTop = 0;
       (part ? title : stage).scrollIntoView();
+      if (name === 'demo' && name !== before) startDemo();
     } else if (name === 'golf') {
       $('#ball').focus({ preventScroll: true });
       stage.scrollIntoView();
     } else if (hadFocus) {
-      if (before === 'golf' && selected !== golfer) project.row.focus();
+      if ((before === 'golf' && selected !== golfer) || (before === 'demo' && selected !== infi9)) project.row.focus();
       else if (before !== 'details') $(`[data-view=${before}]`).focus();
       else if (openedFromRow) project.row.focus();
       else project.about.querySelector('.details').focus();
+    }
+  }
+
+  /* ---- the infi9 demo, loaded when it is first opened ---- */
+
+  function load(tag, attributes) {
+    return new Promise((resolve, reject) => {
+      const element = Object.assign(document.createElement(tag), attributes, {
+        onload: resolve,
+        onerror: () => {
+          element.remove();
+          reject(new Error('not loaded'));
+        },
+      });
+      document.head.append(element);
+    });
+  }
+
+  async function startDemo() {
+    const view = views.demo, hint = view.querySelector('.hint');
+    if (!demo) hint.textContent = 'Loading…';
+    try {
+      // The script comes last, so that a second try never runs it twice.
+      demoLoading ??= load('link', { rel: 'stylesheet', href: view.dataset.style }).then(() => load('script', { src: view.dataset.script }));
+      await demoLoading;
+      demo = DEMO;
+      if (shown === 'demo') demo.start(view, close);
+    } catch {
+      demoLoading = null; // the next visit tries again
+      hint.textContent = 'The demo didn’t load. Close it and try again.';
     }
   }
 
@@ -94,6 +130,7 @@
     ['help', ['help']],
     ['golf', ['golf', golfer]],
     ['security', ['about', undefined, 'security']],
+    ['infi9/demo', ['demo', infi9]],
   ]);
   projects.forEach((p, i) => {
     routes.set(p.id, ['projects', i]);
@@ -102,7 +139,7 @@
 
   function address() {
     const { id } = projects[selected];
-    return `#${{ projects: id, details: `${id}/details` }[shown] || section || shown}`;
+    return `#${{ projects: id, details: `${id}/details`, demo: `${id}/demo` }[shown] || section || shown}`;
   }
 
   function show(name, index, part) {
@@ -129,7 +166,8 @@
   const step = index => show(shown === 'details' ? 'details' : 'projects', index);
   const next = () => step(selected + 1), previous = () => step(selected - 1);
   const details = () => show('details');
-  const close = () => show('projects');
+  const home = () => show('projects');
+  const close = () => show(shown === 'demo' && demoFromDetails ? 'details' : 'projects');
 
   async function copy(button, text, fallback = text) {
     button.label ??= button.textContent;
@@ -145,7 +183,7 @@
   }
 
   function copyInstall() {
-    if (shown !== 'details') close();
+    if (shown !== 'details') home();
     const { about, detail } = projects[selected], open = shown === 'details', place = open ? detail : about;
     copy(place.querySelector('.install'), place.querySelector(open ? 'pre code' : 'code').textContent, open ? 'Select the text above to copy it' : undefined);
   }
@@ -180,16 +218,17 @@
     ['about', () => show('about')],
     ['security', () => show(...routes.get('security'))],
     ['details', details],
-    ['projects', close],
+    ['projects', home],
     ['activity', () => show('activity')],
     ['golf', () => show(...routes.get('golf'))],
+    ['demo', () => show(...routes.get('infi9/demo'))],
     ['theme', () => setTheme()],
     ['help', () => show('help')],
   ]);
   // Not in Help.
   const hidden = new Map([
     ['oss', commands.get('contributions')],
-    ['q', () => { close(); say('no need to quit, stay a while'); }],
+    ['q', () => { home(); say('no need to quit, stay a while'); }],
     ['sudo', () => say('you already have all the power here')],
     ['fore', () => say('heads up, golf ball coming through!')],
   ]);
@@ -243,6 +282,7 @@
   onClick('.install, #key-copy', copyInstall);
   onClick('.view .close, #exit', close);
   onClick('#play', () => show(...routes.get('golf')));
+  onClick('.try', () => show(...routes.get('infi9/demo')));
   buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
   for (const { name } of projects) {
     const button = document.createElement('button');
@@ -283,6 +323,7 @@
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const onRow = list.contains(e.target);
+    if (shown === 'demo' && demo && !(onRow && e.key === 'Enter')) return; // the keys belong to the demo
     // Arrows scroll the long views, and aim in the game.
     if (e.key.startsWith('Arrow') && !onRow && shown !== 'projects') return;
     const actions = {

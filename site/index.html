@@ -134,6 +134,7 @@
           <p>A k9s-style terminal UI for Infisical. Browse secrets, certificates and privileged access without leaving the terminal. Values stay hidden until you ask for one.</p>
           <div class="acts">
             <a class="open" href="https://github.com/moexx399/infi9">View project ↗</a>
+            <button type="button" class="cmd try" data-view="demo">Try it</button>
             <a class="cmd details" href="#infi9/details">Details</a>
             <button type="button" class="cmd install">Copy install command</button>
             <code>brew install --cask moexx399/tap/infi9</code>
@@ -283,6 +284,7 @@
           <li><button type="button" class="cmd" data-run="resume">:resume</button> <span>Go to my resume</span></li>
           <li><button type="button" class="cmd" data-run="github">:github</button> <span>Go to my GitHub profile</span></li>
           <li><button type="button" class="cmd" data-run="golf">:golf</button> <span>A small golf game, just for fun. Drag the ball back and let go, or hold space and aim with the left and right arrows</span></li>
+          <li><button type="button" class="cmd" data-run="demo">:demo</button> <span>Try infi9 here, with made-up secrets</span></li>
           <li><button type="button" class="cmd" data-run="theme">:theme</button> <span>Next color theme</span></li>
           <li><button type="button" class="cmd" data-run="help">:help</button> <span>This list</span></li>
         </ul>
@@ -295,6 +297,22 @@
         </div>
         <h3>Go to a project</h3>
         <div class="acts names"></div>
+      </section>
+      <!-- js/demo.js fills this in. It and its style are only loaded when the demo is opened. -->
+      <section class="view demo" id="demo" aria-labelledby="demo-title" data-script="/js/demo.js" data-style="/css/demo.css" hidden>
+        <div class="top">
+          <div class="bar">
+            <div>
+              <h2 id="demo-title" tabindex="-1">Try infi9</h2>
+              <p>Simulation with made-up data</p>
+            </div>
+            <button type="button" class="close">Close ✕</button>
+          </div>
+          <div class="tools" role="group" aria-label="Actions"></div>
+        </div>
+        <p class="hint"></p>
+        <div class="terminal"></div>
+        <span class="vh" role="status"></span>
       </section>
       <section class="view" id="about" aria-labelledby="about-title" hidden>
         <div class="bar">
@@ -476,6 +494,7 @@ c.AimRotate(ctx, 2)      // 2° right</code></pre>
           </ul>
           <div class="acts">
             <a class="open" href="https://github.com/moexx399/infi9">View project ↗</a>
+            <button type="button" class="cmd try" data-view="demo">Try it</button>
             <button type="button" class="cmd link">Copy link</button>
           </div>
           <h3>What it looks like</h3>
