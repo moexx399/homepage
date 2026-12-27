@@ -10,8 +10,9 @@ A single page that lists my open source projects next to a scene drawn in termin
 | `site/index.html` | All the text, links and numbers. The page works without JavaScript |
 | `site/js/scenes.js` | One scene per project |
 | `site/js/stage.js` | Prints the scenes as characters |
+| `site/js/theme.js` | Picks the color theme before the page is drawn |
 | `site/js/main.js` | Selection, views, shareable links, keys and the `:` command line |
-| `scripts/update_numbers.py` | Refreshes the numbers when the site is published |
+| `scripts/update_numbers.py` | Refreshes the numbers and the activity log when the site is published |
 
 ## Run it locally
 
@@ -27,18 +28,26 @@ Run the tests with `python3 -m unittest discover -s tests`. They need nothing bu
 
 | Key | What it does |
 | --- | --- |
-| `j` / `k`, arrows | Next or previous project. In the details and About, the arrows scroll |
+| `j` / `k`, arrows | Next or previous project. In a view, the arrows scroll it |
 | `enter`, double click | Open the project's details. "View project" goes to GitHub |
 | `esc` | Close a view |
 | `c` | Copy the install command |
-| `:` or `/` | Type a project name, `details`, `contributions`, `about`, `security`, `resume` or `github` |
+| `:` or `/` | Type a command or a project name |
 
-Everything has an address to share: `#infi9` selects a project, `#infi9/details` opens its details, and `#contributions`, `#about` and `#security` open those. The address follows the screen. Opening or closing a view is a step for the back button, moving between projects is not. An unknown address shows the normal page.
+The commands are `projects`, `details`, `activity`, `contributions`, `about`, `security`, `resume`, `github`, `theme` and `help`. The first few letters are enough. A whole command wins over the first letters of a project, and those win over the first letters of a command. The Help button lists them all, and each can be clicked. A few more aren't listed.
+
+Everything has an address to share: `#infi9` selects a project, `#infi9/details` opens its details, and `#activity`, `#contributions`, `#about`, `#security` and `#help` open those. The address follows the screen. Opening or closing a view is a step for the back button, moving between projects is not. An unknown address shows the normal page.
+
+## Color themes
+
+`:theme` goes to the next theme, and `:theme paper` picks one: `night` (the default), `amber`, `ocean` or `paper`. The choice is kept in the browser's local storage under `theme`, and nothing is sent anywhere. An unknown value is ignored, and without storage the theme lasts until the page is closed.
+
+To add one, copy a `[data-theme=...]` block in `site/css/site.css`, add its name and background to `site/js/theme.js`, and add a button in `#help`. The tests check that it is complete and that its text has a contrast of at least 4.5:1.
 
 ## Add a project
 
 1. In `site/index.html`, copy a row in `#list` and an `<article>` in `#desc`. Give both the same name in `data-project` and `data-about`. The row links to the repository on GitHub.
-2. In `site/css/site.css`, add its colour next to the others.
+2. In `site/css/site.css`, add its color next to the others, once for each theme.
 3. In `site/js/scenes.js`, add a scene under the same name. Every project needs one. A scene paints a small greyscale picture, and the page turns its brightness into characters. The comment at the top of the file explains the coordinates.
 4. In `#details`, copy an `<article>`: `data-detail` is the project's name and `id` is the name plus `/details`. In the `#desc` article, point the Details link to it. Give it three to five points, the install steps, and images or a code example.
 
@@ -60,7 +69,9 @@ The `pages` workflow runs on every push to `main`, once a day, and by hand from 
 
 - Projects are sorted by commits, most first.
 - Merged pull requests come first. One that was closed without merging is left out.
-- Only whole numbers and versions like `v1.2.3` are accepted. If the API fails or returns something else, the page keeps the values committed in `site/index.html`, and the run shows a warning.
+- The activity log shows the 12 newest releases and merges, at most three releases per project. Drafts and prereleases are left out.
+- Only a release's version and the dates come from GitHub. Names, descriptions and links are built from the page itself, never from release notes or titles. A date must be exact and not in the future.
+- Only whole numbers and versions like `v1.2.3` are accepted. If the API fails or returns something else, the page keeps the values and entries committed in `site/index.html`, and the run shows a warning.
 
 To refresh the committed values:
 

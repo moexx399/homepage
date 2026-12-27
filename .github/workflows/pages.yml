@@ -27,7 +27,7 @@ jobs:
       - name: Collect the site files
         run: cp -R site _site
       # Falls back to the committed numbers if the GitHub API doesn't answer.
-      - name: Refresh commit counts, versions and contributions
+      - name: Refresh commit counts, versions, contributions and activity
         run: python3 scripts/update_numbers.py _site/index.html
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -36,7 +36,7 @@ jobs:
         run: |
           sed -Ei "s#\"(/(css|js)/[^\"?]+)\"#\"\1?v=${GITHUB_SHA::12}\"#g" _site/*.html
           grep -HoE '/(css|js)/[^"]+' _site/*.html
-          test "$(grep -oE '/(css|js)/[^"]+' _site/index.html | grep -c "?v=${GITHUB_SHA::12}")" = 5
+          test "$(grep -oE '/(css|js)/[^"]+' _site/index.html | grep -c "?v=${GITHUB_SHA::12}")" = 6
           find _site -type f -printf '%s %P\n' | sort -k2
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

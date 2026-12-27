@@ -2,7 +2,8 @@
  * The stage: draws the selected project's scene as a small picture, then prints
  * its brightness as characters. The scenes themselves are in scenes.js.
  *
- * STAGE.pick(project)   show this project's scene; it needs { scene, color }
+ * STAGE.pick(project)   show this project's scene; it needs { scene, color }.
+ *                       Call it again after a change of theme
  * STAGE.cover(covered)  stop drawing while a view covers the stage
  */
 const STAGE = (() => {
@@ -15,7 +16,7 @@ const STAGE = (() => {
   let W = 0, H = 0, cols = 0, rows = 0, cw = 1, ch = 1, font = '';
   let mouseX = -1e4, mouseY = -1e4, dragFrom = null, dragged = 0;
   let clock = 1.2, lastFrame = 0, pickedAt = -1e9, request = 0, onScreen = true;
-  let project = null, covered = false;
+  let project = null, covered = false, paper = '', shades = [];
 
   function measure() {
     if (covered) return; // a view can make the stage very tall; uncovering measures again
@@ -48,15 +49,15 @@ const STAGE = (() => {
     return L;
   }
 
-  function shadeOf(hex, k) {
-    const n = parseInt(hex.slice(1), 16);
-    return `rgb(${[n >> 16, n >> 8 & 255, n & 255].map(v => v * k | 0)})`;
+  // The color, faded into the background. Both are written like #0c0f14.
+  function fade(color, background, k) {
+    const [a, b] = [color, background].map(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)));
+    return `rgb(${a.map((v, i) => Math.round(v * k + b[i] * (1 - k)))})`;
   }
 
-  function print(L, color, now, settled) {
+  function print(L, now, settled) {
     // Four passes, one per shade, so each line of text is drawn in one go.
-    const shades = [shadeOf(color, .4), shadeOf(color, .68), color, '#fffdf5'];
-    g.fillStyle = '#0c0f14';
+    g.fillStyle = paper;
     g.fillRect(0, 0, W, H);
     g.font = font;
     for (let y = 0; y < rows; y++) {
@@ -96,8 +97,7 @@ const STAGE = (() => {
       if (dragFrom === null) clock += Math.min(.1, (now - lastFrame) / 1000);
     }
     lastFrame = now;
-    const { scene, color } = project;
-    print(brightness(scene, 1000 + clock + dragged), color, now, still ? 1 : Math.min(1, (now - pickedAt) / 650));
+    print(brightness(project.scene, 1000 + clock + dragged), now, still ? 1 : Math.min(1, (now - pickedAt) / 650));
   }
 
   canvas.addEventListener('pointerdown', e => {
@@ -140,6 +140,9 @@ const STAGE = (() => {
 
   function pick(next) {
     project = next;
+    const theme = getComputedStyle(document.documentElement);
+    paper = theme.getPropertyValue('--bg').trim();
+    shades = [fade(project.color, paper, .4), fade(project.color, paper, .68), project.color, theme.getPropertyValue('--bright').trim()];
     project.scene.footage?.load(footageDone);
     caption();
     pickedAt = performance.now();
