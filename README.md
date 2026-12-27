@@ -40,7 +40,6 @@ Everything has an address to share: `#infi9` selects a project, `#infi9/details`
 1. In `site/index.html`, copy a row in `#list` and an `<article>` in `#desc`. Give both the same name in `data-project` and `data-about`. The row links to the repository on GitHub.
 2. In `site/css/site.css`, add its colour next to the others.
 3. In `site/js/scenes.js`, add a scene under the same name. Every project needs one. A scene paints a small greyscale picture, and the page turns its brightness into characters. The comment at the top of the file explains the coordinates.
-
 4. In `#details`, copy an `<article>`: `data-detail` is the project's name and `id` is the name plus `/details`. In the `#desc` article, point the Details link to it. Give it three to five points, the install steps, and images or a code example.
 
 The repository must be public and have a release named like `v1.2.3`. Check that the left side still fits without a scrollbar at 1280x680. The tests fail if a description, colour, scene or details are missing.

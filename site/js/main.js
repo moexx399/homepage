@@ -22,6 +22,11 @@
 
   // The project list is always there. Every other view covers the stage.
   const views = { projects: null, details: $('#details'), contributions: $('#contributions'), about: $('#about') };
+  const security = $('#security');
+  // These ids make the links work without JavaScript. With it, readAddress() opens
+  // the views, and the browser's own jump would move the scroll position and the focus.
+  for (const element of [views.contributions, views.about, security, ...projects.map(p => p.detail)]) element.removeAttribute('id');
+
   let selected = 0, shown = 'projects', section = null, openedFromRow = false;
 
   /* ---- choosing a project and a view ---- */
@@ -58,7 +63,7 @@
     }
     const project = projects[selected];
     if (view) {
-      const title = (part ? $('#security') : name === 'details' ? project.detail : view).querySelector('h2');
+      const title = (part ? security : name === 'details' ? project.detail : view).querySelector('h2');
       // Stepping from the list keeps the focus there. Otherwise it goes to the view.
       if (name !== before || hadFocus || index === undefined) title.focus({ preventScroll: true });
       view.scrollTop = 0;
@@ -178,7 +183,7 @@
   onClick('#prev, #key-prev', previous);
   onClick('#key-details', details);
   onClick('.install, #key-copy', copyInstall);
-  onClick('.view > .close', close);
+  onClick('.view .close', close);
   buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
   $('#prompt').addEventListener('submit', e => {
     e.preventDefault();
@@ -221,7 +226,7 @@
       '/': () => input.focus(),
       Escape: close,
       // Enter keeps its normal meaning on links and buttons.
-      ...((onRow || e.target === document.body) && { Enter: details }),
+      ...((onRow || (shown !== 'details' && !e.target.closest('a, button'))) && { Enter: details }),
       ...(onRow && { ' ': () => {}, Home: () => step(0), End: () => step(projects.length - 1) }),
     };
     if (!Object.hasOwn(actions, e.key)) return;

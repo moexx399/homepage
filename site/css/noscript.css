@@ -10,4 +10,4 @@ nav button,button.cmd,.close,.shot span,#scene,#cap,#step,footer{display:none!im
 #desc code{display:flex;align-items:center;min-height:48px;overflow-wrap:anywhere;color:var(--dim)}
 #stage{height:auto!important;border-top:1px solid var(--line)}
 .view[hidden]{display:block!important;position:static;border-bottom:1px solid var(--line)}
-#details article{margin-bottom:64px}
+[data-detail]{margin-bottom:64px}
